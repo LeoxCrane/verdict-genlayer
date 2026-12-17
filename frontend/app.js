@@ -26,7 +26,7 @@ let toastTimer = null;
 function hideToast() {
   const t = $("toast");
   if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
-  if (t.matches(":popover-open")) t.hidePopover();
+  if (t.showPopover && t.matches(":popover-open")) t.hidePopover();
 }
 function toast(msg, bad=false) {
   const t = $("toast");
@@ -204,6 +204,7 @@ function bindClose() {
       const card = el.closest(".case-card");
       if (card) card.classList.remove("selected");
     });
+    hideToast();
   };
 }
 function closeDetail() {
@@ -282,8 +283,7 @@ function renderPrecedents(list) {
       <div class="case-id">CASE #${p.case_id}</div>
       <h3 class="case-title">${esc(p.title)}</h3>
       <p class="verdict ${vclass(p.final_verdict)}">${esc(p.final_verdict)} · SCORE ${p.score} · WEIGHT ${esc(p.precedent_weight)}</p>
-      <details class="reasons prec-details"><summary>Rubric and reasons (${(p.reasons||[]).length})</summary><p class="case-meta prec-rubric">${esc(p.rubric)}</p><ul class="case-meta">${(p.reasons||[]).slice(0,5).map(r=>`<li>${esc(r)}</li>`).join("")}</ul></details>
-      <p class="case-foot">${esc(p.precedent_note||"")}</p>
+      <details class="reasons"><summary>Rubric, reasons and note (${(p.reasons||[]).length})</summary><p class="case-meta prec-rubric">${esc(p.rubric)}</p><ul class="case-meta">${(p.reasons||[]).slice(0,5).map(r=>`<li>${esc(r)}</li>`).join("")}</ul><p class="case-foot">${esc(p.precedent_note||"")}</p></details>
     </article>`).join("")
     : '<div class="empty">No precedents match.</div>';
 }
@@ -384,6 +384,17 @@ async function lookupRep() {
 }
 $("rep-go").onclick = lookupRep;
 $("rep-addr").onkeydown = (ev) => { if (ev.key === "Enter") lookupRep(); };
+function formFail(id, msg) {
+  const el = $(id);
+  if (el) { el.setAttribute("aria-invalid", "true"); el.focus(); }
+  const err = $("nc-error");
+  err.textContent = msg; err.hidden = false;
+  toast(msg, true);
+  return false;
+}
+document.querySelectorAll("#open-case input, #open-case textarea").forEach(el => {
+  el.addEventListener("input", () => { el.removeAttribute("aria-invalid"); const err = $("nc-error"); if (err) err.hidden = true; });
+});
 $("nc-create").onclick = async () => {
   const freelancer = $("nc-freelancer").value.trim();
   const title = $("nc-title").value.trim();
@@ -391,15 +402,17 @@ $("nc-create").onclick = async () => {
   const appeal = Number($("nc-appeal").value);
   const delivery = Number($("nc-delivery").value);
   const rawAmt = $("nc-amount").value.trim();
-  if (!/^0x[0-9a-fA-F]{40}$/.test(freelancer) || /^0x0{40}$/i.test(freelancer)) return toast("Enter a valid non-zero freelancer address (0x + 40 hex characters).", true);
-  if (title.length < 3 || title.length > 120) return toast("Title must be 3 to 120 characters.", true);
-  if (rubric.length < 40 || rubric.length > 4000) return toast("Rubric must be 40 to 4000 characters; write checkable acceptance criteria.", true);
-  if (!Number.isInteger(appeal) || appeal < 3600 || appeal > 604800) return toast("Appeal window must be between 3600 and 604800 seconds (1 hour to 7 days).", true);
-  if (!Number.isInteger(delivery) || delivery < 3600 || delivery > 2592000) return toast("Delivery window must be between 3600 and 2592000 seconds (1 hour to 30 days).", true);
-  if (!/^\d+(\.\d{1,18})?$/.test(rawAmt)) return toast("Escrow amount must be a positive decimal with at most 18 decimal places.", true);
+  const err = $("nc-error"); err.hidden = true; err.textContent = "";
+  document.querySelectorAll("#open-case [aria-invalid]").forEach(el => el.removeAttribute("aria-invalid"));
+  if (!/^0x[0-9a-fA-F]{40}$/.test(freelancer) || /^0x0{40}$/i.test(freelancer)) return formFail("nc-freelancer", "Enter a valid non-zero freelancer address (0x + 40 hex characters).");
+  if (title.length < 3 || title.length > 120) return formFail("nc-title", "Title must be 3 to 120 characters.");
+  if (rubric.length < 40 || rubric.length > 4000) return formFail("nc-rubric", "Rubric must be 40 to 4000 characters; write checkable acceptance criteria.");
+  if (!Number.isInteger(appeal) || appeal < 3600 || appeal > 604800) return formFail("nc-appeal", "Appeal window must be between 3600 and 604800 seconds (1 hour to 7 days).");
+  if (!Number.isInteger(delivery) || delivery < 3600 || delivery > 2592000) return formFail("nc-delivery", "Delivery window must be between 3600 and 2592000 seconds (1 hour to 30 days).");
+  if (!/^\d+(\.\d{1,18})?$/.test(rawAmt)) return formFail("nc-amount", "Escrow amount must be a positive decimal with at most 18 decimal places.");
   const [w, f = ""] = rawAmt.split(".");
   const amount = BigInt(w) * 10n**18n + BigInt((f + "0".repeat(18)).slice(0, 18));
-  if (amount < 10n**16n) return toast("Escrow must be at least 0.01 GEN.", true);
+  if (amount < 10n**16n) return formFail("nc-amount", "Escrow must be at least 0.01 GEN.");
   await write("create_case", [freelancer, title, rubric, appeal, delivery], amount);
 };
 if (window.ethereum?.on) {

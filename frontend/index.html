@@ -53,11 +53,11 @@
         <a class="btn ghost" href="#open-case">Open a case</a>
       </div>
       <p class="fineprint">No real funds. Test GEN on studionet only. Reads need no wallet; writes are signed by your wallet after you review the chain and value.</p>
-      <div class="hero-rules" aria-label="Court rules">
-        <div><span>Precedent threshold</span><b>0.1 GEN + positive weight</b></div>
-        <div><span>Appeal right</span><b>Once, 1 hour to 7 days</b></div>
-        <div><span>Escrow escape hatch</span><b>Hard cap 3x delivery window</b></div>
-      </div>
+      <dl class="hero-rules" aria-label="Court rules">
+        <div><dt>Precedent threshold</dt><dd>0.1 GEN + positive weight</dd></div>
+        <div><dt>Appeal right</dt><dd>Once, 1 hour to 7 days</dd></div>
+        <div><dt>Escrow escape hatch</dt><dd>Hard cap 3x delivery window</dd></div>
+      </dl>
     </div>
 
     <aside class="docket" aria-label="Live contract docket">
@@ -97,7 +97,7 @@
     <dialog id="case-detail" class="detail-dialog" aria-label="Case detail"></dialog>
   </section>
 
-  <section class="section" id="precedents">
+  <section class="section reporter" id="precedents">
     <div class="section-head">
       <div><span class="kicker">02 / CASE LAW / VERDICT REPORTER</span><h2>Precedent library</h2></div>
       <p class="section-note">Every eligible final verdict becomes escrow-weighted precedent. Repeat counterparty pairs are discounted.</p>
@@ -165,6 +165,7 @@
           <span class="hint">3600 to 2592000 seconds.</span>
         </div>
       </div>
+      <p id="nc-error" class="form-error" role="alert" hidden></p>
       <div class="btn-row">
         <button id="nc-create" class="btn primary btn-gold">Create case &amp; lock escrow</button>
       </div>

@@ -3,6 +3,7 @@ import assert from "node:assert";
 import { readFileSync } from "node:fs";
 const html = readFileSync(new URL("../frontend/index.html", import.meta.url), "utf8");
 const js = readFileSync(new URL("../frontend/app.js", import.meta.url), "utf8");
+const css = readFileSync(new URL("../frontend/styles.css", import.meta.url), "utf8");
 const src = html + "\n" + js;
 assert.ok(!src.includes("?contract=") && !src.includes("URLSearchParams"), "no contract override");
 assert.ok(!src.includes("esm.sh"), "genlayer-js is self-hosted, not loaded from a third-party CDN");
@@ -18,5 +19,9 @@ assert.ok(js.includes("applyActionGating"), "action gating is shared across conn
 assert.ok(js.includes("consent_settle"), "mutual-consent settle exposed");
 assert.ok(js.includes("accountsChanged") && js.includes("chainChanged"), "wallet change handling");
 assert.ok(src.includes("c.score != null"), "score 0 is rendered, not hidden as falsy");
+assert.ok(!css.includes("prec-rubric"), "precedent rubric is never line-clamped");
+assert.ok(js.includes("hideToast") && js.includes("toast-close"), "toast has dismiss and auto-hide");
+assert.ok(js.includes("formFail") && html.includes('id="nc-error"'), "create-case form reports inline errors");
+assert.ok(html.includes('href="./styles.css"') && html.includes('src="./app.js"'), "assets are self-hosted");
 assert.ok(!/Number\(BigInt\(wei/.test(src), "GEN formatting is exact BigInt, not float");
 console.log("frontend static tests passed");
