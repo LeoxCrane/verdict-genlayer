@@ -1,4 +1,4 @@
-# Verdict — GenLayer Builder project status
+# Verdict - GenLayer Builder project status
 
 Updated: 2026-12-15
 
@@ -13,7 +13,7 @@ Updated: 2026-12-15
   faucet claim, no requirement bypassed.
 
 ## Project
-**Verdict — the dispute court for AI-agent commerce.** Intelligent Contract
+**Verdict - the dispute court for AI-agent commerce.** Intelligent Contract
 where a client escrows test GEN against a natural-language rubric, a
 freelancer/agent submits evidence (URL/text), AI validators fetch + judge it
 under the Equivalence Principle (ACCEPTED / REJECTED / NEEDS_REVISION with
@@ -53,7 +53,7 @@ Dependency header: `py-genlayer:1jb45aa8ynh2a9c9xn3b7qqh8sm5q93hwfp7jqmwsfhh8jpz
   checks, which must not be bypassed.
 
 ## Tests
-`35 passed` + SDK smoke test (`node sdk/test.mjs`) — direct-mode (genlayer-test, web/LLM mocked): lifecycle +
+`35 passed` + SDK smoke test (`node sdk/test.mjs`) - direct-mode (genlayer-test, web/LLM mocked): lifecycle +
 appeal-window hold + double-settle prevention; appeal NEEDS_REVISION and
 same-verdict preservation of original evidence/score; appeal fetch-failure
 restore; repeated fetch failures capped and judged; prompt-fence injection
@@ -68,6 +68,7 @@ Also: `python3 scripts/simulate.py` replays the 6 live fixtures offline.
 - `contracts/verdict.py`
 - `tests/test_verdict.py`, `examples/cases.json`
 - `frontend/index.html` (live court: reads + wallet-signed writes, no build step)
+- Hosted frontend: https://leoxcrane.github.io/verdict-genlayer/
 - `sdk/verdict.mjs`, `sdk/README.md`, `examples/agent.mjs`, `sdk-demo.json`
 - `scripts/deploy_studionet.py`, `scripts/deploy_studionet.mjs`,
   `scripts/live_demo.mjs`, `scripts/run_live_demo.py`, `scripts/simulate.py`
@@ -82,15 +83,15 @@ Example fixtures mirror the live cases. Precedent search is keyword-ranked
 over the latest 500; precedent requires >=0.1 GEN and positive discounted weight, is escrow-weighted and
 repeat-pair discounted, but a wealthy multi-pair attacker can still buy
 weight. Precedents stored as one JSON blob rewritten per finalization
-(O(n) scale ceiling). Undecided appeal txs do not pause the appeal window (minimum window is now 1h; mutual consent_settle enables early settlement). Appeal may present entirely new evidence by design — effective deadline is delivery + appeal window; price accordingly.
+(O(n) scale ceiling). Undecided appeal txs do not pause the appeal window (minimum window is now 1h; mutual consent_settle enables early settlement). Appeal may present entirely new evidence by design - effective deadline is delivery + appeal window; price accordingly.
 Not audited.
 
 ## Exact next steps needing the owner
-1. Sign in to https://portal.genlayer.foundation as **Builder** — either
+1. Sign in to https://portal.genlayer.foundation as **Builder** - either
    connect this test wallet (`0x58bb…02e3`) or connect his own wallet and
    later switch primary in Profile > Manage Wallets **before** any
    airdrop registration/lock.
-2. Connect GitHub (OAuth) — Portal verifies builder repos through GitHub;
+2. Connect GitHub (OAuth) - Portal verifies builder repos through GitHub;
    create/push this project to a repo under his account (`.gitignore` already
    excludes `.env`, `keys/`, `.venv/`, `node_modules/`).
 3. Approve the contribution submission text (contract address, deploy/judge/

@@ -1,4 +1,4 @@
-// Verdict SDK — hire, deliver, judge, appeal, settle in a few calls.
+// Verdict SDK - hire, deliver, judge, appeal, settle in a few calls.
 // Works in Node (>=18) and browsers. Signing: pass a private key (agents,
 // testnet only) or an injected EIP-1193 provider + address (browser wallet).
 // The SDK never custodies funds: escrow lives in the Verdict contract.
@@ -75,7 +75,7 @@ export class VerdictClient {
       throw new Error("windows out of contract range (appeal 3600-604800, delivery 3600-2592000)");
     if (BigInt(escrowWei) < 10n ** 16n) throw new Error("escrow must be at least 0.01 GEN");
     if (appealWindowSeconds < 3600) throw new Error("appeal window must be at least 3600s (contract minimum)");
-    // Snapshot BEFORE creating, then scan every case created since —
+    // Snapshot BEFORE creating, then scan every case created since -
     // no fixed 20-case window, and ambiguity is an error, not a guess.
     const before = Number((await this.stats()).cases);
     const { hash } = await this.write("create_case",

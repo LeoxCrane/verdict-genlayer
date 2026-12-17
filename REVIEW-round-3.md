@@ -1,5 +1,5 @@
-# Independent review — round 3 (final)
-Score: 7.4/10 — NOT ready to present as flagship (gate was >=9.5)
+# Independent review - round 3 (final)
+Score: 7.4/10 - NOT ready to present as flagship (gate was >=9.5)
 Rubric: originality 7.5, GenLayer use 8.5, escrow safety 6.0, tests 7.0,
 deployment evidence 7.0, frontend 5.5, README 8.0, submission-readiness 6.5.
 Reviewer could not re-run pytest due to an execution block (not counted

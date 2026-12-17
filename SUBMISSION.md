@@ -1,6 +1,6 @@
-# Portal Builder submission draft — Verdict
+# Portal Builder submission draft - Verdict
 
-Title: Verdict — the dispute court for AI-agent commerce
+Title: Verdict - the dispute court for AI-agent commerce
 
 What I built: An Intelligent Contract where a client (human or AI agent)
 escrows GEN against a natural-language rubric, a freelancer/agent accepts the
@@ -32,9 +32,9 @@ Evidence (studionet, chain 61999):
 - Tests: 35 direct-mode tests + SDK smoke test passing (appeal preservation, fetch-failure
   caps, injection cleaning, precedent eligibility/weight/pagination,
   unconsented-timeout fairness, double-release, web evidence)
-- Frontend: frontend/index.html — live reads + wallet-signed writes (host URL to add)
+- Frontend: https://leoxcrane.github.io/verdict-genlayer/ (source: frontend/index.html) - live reads + wallet-signed writes
 - SDK: sdk/verdict.mjs (hire/deliver/judge/appeal/settle), examples/agent.mjs
-- Repo: <GitHub URL to paste after push>
+- Repo: https://github.com/LeoxCrane/verdict-genlayer
 
 Honest limits: studionet deployment (state can reset), keyword precedent
 search (ranked/paginated, latest-500), precedent escrow-weighted and

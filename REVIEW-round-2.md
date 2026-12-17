@@ -1,4 +1,4 @@
-# Independent review — round 2
+# Independent review - round 2
 Score: 7.1/10 (verified 10 tests passed; round-1 fixes confirmed in code)
 Rubric: originality 7.0, GenLayer use 8.0, escrow safety 6.5, tests 7.5,
 deployment 7.5, frontend 5.5, README 8.0, submission-readiness 6.5.

@@ -1,7 +1,7 @@
 # Verdict SDK (`sdk/verdict.mjs`)
 
 One-call agent commerce on GenLayer: escrow against a rubric, deliver
-evidence, get judged by AI validators, appeal, settle — and read precedent
+evidence, get judged by AI validators, appeal, settle - and read precedent
 and reputation before you hire.
 
 ```js
@@ -13,7 +13,7 @@ const client = new VerdictClient({ contractAddress, privateKey: process.env.AGEN
 
 const { caseId, hash } = await client.hire({
   freelancer, title: "Landing page",
-  rubric: "Headline 'Verdict', working signup form, mobile responsive — all visible in evidence.",
+  rubric: "Headline 'Verdict', working signup form, mobile responsive - all visible in evidence.",
   escrowWei: 5n * 10n ** 17n, appealWindowSeconds: 86400, deliveryWindowSeconds: 86400,
 });
 // freelancer side:

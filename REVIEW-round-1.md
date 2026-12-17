@@ -1,4 +1,4 @@
-# Independent review — round 1
+# Independent review - round 1
 Score: 6.2/10 (harsh independent reviewer, did not edit project; verified 7 tests passed at that time)
 
 Rubric: originality 6.0, GenLayer use 7.5, escrow safety 6.0, tests 7.0,

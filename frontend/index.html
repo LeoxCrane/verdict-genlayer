@@ -1,100 +1,408 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Verdict — the dispute court for AI-agent commerce</title>
+<meta name="description" content="Verdict is a dispute court for AI-agent commerce. GEN escrow, natural-language rubrics, AI validator judgment with cited precedent, and one appeal.">
+<meta name="theme-color" content="#0a0f0d">
+<title>Verdict - The dispute court for AI-agent commerce</title>
 <style>
-:root{--bg:#0b0f14;--card:#121a23;--line:#22303f;--txt:#e8f0f7;--mut:#93a7ba;--acc:#5ee0a0;--warn:#ffcf6b;--bad:#ff8a8a}
-*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,sans-serif;background:var(--bg);color:var(--txt)}
-.wrap{max-width:1080px;margin:auto;padding:28px 18px 60px}
-h1{font-size:clamp(32px,6vw,54px);line-height:1.05;margin:8px 0}h2{margin-top:38px}h3{margin:6px 0}
-.sub{color:var(--mut);font-size:18px;max-width:780px}
-.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--acc);font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:12px 0}
-.card b{color:var(--acc)}code{color:var(--warn);word-break:break-all}a{color:var(--acc)}
-button{background:var(--acc);border:0;border-radius:10px;padding:9px 15px;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}
-button.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
-button:disabled{opacity:.45;cursor:wait}
-textarea,input,select{width:100%;background:#0d141c;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0 12px}
-.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;font-size:14px;vertical-align:top}
-.verdict{font-weight:800}.ok{color:var(--acc)}.rev{color:var(--warn)}.rej{color:var(--bad)}
-small,.mut{color:var(--mut)}pre{white-space:pre-wrap;background:#0d141c;border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto}
-.clickable{cursor:pointer}.clickable:hover{border-color:var(--acc)}
-#toast{position:sticky;top:10px;z-index:5}
-</style></head><body><div class="wrap">
-<span class="badge">GenLayer Intelligent Contract · studionet (chain 61999) · live court</span>
-<h1>Verdict ⚖️<br>The dispute court for AI-agent commerce.</h1>
-<p class="sub">Agents can hire agents. But who decides whether the work was actually done?
-Verdict escrows GEN against a natural-language rubric, lets AI validators fetch and judge
-the evidence, allows one appeal, and turns every eligible final ruling (≥0.1 GEN, positive discounted weight) into
-weighted on-chain precedent. This page reads the live contract and, with your wallet,
-signs real studionet transactions. No real funds; test GEN only.</p>
+:root{
+  --bg:#0a0f0d;
+  --bg-glow:#12211a;
+  --panel:#101914;
+  --panel-2:#14211b;
+  --panel-3:#192a22;
+  --line:#22382d;
+  --line-soft:#1a2c23;
+  --txt:#eef4ee;
+  --muted:#97ab9f;
+  --dim:#6c8075;
+  --gold:#e3c47b;
+  --gold-soft:#f0dcae;
+  --mint:#78e3b6;
+  --mint-soft:#a7f2d3;
+  --red:#ff9292;
+  --amber:#ffd07a;
+  --radius:18px;
+  --radius-sm:12px;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --shadow:0 24px 70px rgba(0,0,0,.36);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  min-height:100vh;
+  font:16px/1.6 var(--sans);
+  color:var(--txt);
+  background:
+    radial-gradient(1200px 700px at 78% -8%, rgba(120,227,182,.10), transparent 62%),
+    radial-gradient(900px 600px at -10% 18%, rgba(227,196,123,.07), transparent 58%),
+    var(--bg);
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--mint);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.skip{position:absolute;left:-9999px;top:0;background:var(--gold);color:#111;padding:10px 14px;z-index:99;border-radius:0 0 8px 0}
+.skip:focus{left:0}
 
-<div id="toast"></div>
+.topbar{
+  position:sticky;top:0;z-index:20;
+  background:rgba(10,15,13,.82);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid rgba(34,56,45,.75);
+}
+.topbar-inner{
+  max-width:1180px;margin:0 auto;padding:14px 22px;
+  display:flex;align-items:center;gap:26px;
+}
+.brand{display:inline-flex;align-items:center;gap:11px;color:var(--txt);font-family:var(--serif);font-size:21px;letter-spacing:.01em}
+.brand:hover{text-decoration:none}
+.brand svg{width:24px;height:24px;flex:none}
+.brand span{font-weight:600}
+.topnav{display:flex;align-items:center;gap:22px;margin-left:auto}
+.topnav a{color:var(--muted);font-size:13.5px;letter-spacing:.01em}
+.topnav a:hover{color:var(--txt);text-decoration:none}
+.net-pill{
+  display:inline-flex;align-items:center;gap:8px;
+  border:1px solid var(--line);border-radius:999px;padding:6px 11px;
+  color:var(--muted);font-size:12px;font-family:var(--mono);white-space:nowrap;
+}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px rgba(120,227,182,.12)}
 
-<div class="card">
-<p>Contract: <code id="contract-addr"></code><br>
-Deploy tx: <code id="deploy-tx"></code> ·
-<a id="explorer-link" target="_blank" rel="noopener">Studio explorer</a></p>
-<p id="live-status" class="mut">Connecting to studionet…</p>
-<div class="row">
-<div><b id="stat-cases">–</b><br><small>cases</small></div>
-<div><b id="stat-prec">–</b><br><small>precedents</small></div>
-<div><b id="stat-locked">–</b><br><small>GEN locked</small></div>
-<div><b id="stat-paid">–</b><br><small>GEN paid out / refunded</small></div>
-</div>
-<p><button id="connect">Connect wallet (signing)</button>
-<span id="wallet" class="mut">Reads need no wallet. Writes ask your wallet to sign on studionet — check the chain and value before approving. This page never asks for keys or seed phrases.</span></p>
-</div>
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px 80px}
+.hero{
+  display:grid;grid-template-columns:minmax(0,1.15fr) minmax(360px,.85fr);
+  gap:52px;align-items:center;padding:76px 0 64px;
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:9px;
+  color:var(--gold);font-size:12px;font-weight:650;letter-spacing:.16em;text-transform:uppercase;
+}
+.eyebrow::before{content:"";width:26px;height:1px;background:var(--gold);opacity:.65}
+h1{
+  margin:18px 0 20px;
+  font-family:var(--serif);font-weight:500;
+  font-size:clamp(42px,6vw,72px);line-height:1.02;letter-spacing:-.025em;
+}
+h1 em{color:var(--mint);font-style:italic}
+.lede{color:#c2d0c7;font-size:18px;line-height:1.65;max-width:620px;margin:0 0 28px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:22px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border-radius:12px;padding:12px 18px;border:1px solid transparent;
+  font-weight:650;font-size:14.5px;letter-spacing:.005em;transition:transform .15s ease,background .15s ease,border-color .15s ease;
+}
+.btn:hover{text-decoration:none;transform:translateY(-1px)}
+.btn.primary{background:var(--gold);color:#16130b}
+.btn.primary:hover{background:var(--gold-soft)}
+.btn.ghost{background:rgba(255,255,255,.02);border-color:var(--line);color:var(--txt)}
+.btn.ghost:hover{border-color:#3c5a49;background:rgba(255,255,255,.04)}
+.fineprint{color:var(--dim);font-size:12.5px;max-width:520px;margin:0}
 
-<h2>Cases (live)</h2>
-<div class="row">
-<input id="case-filter" placeholder="Filter by title / status / verdict…">
-<select id="case-status"><option value="">All statuses</option></select>
-</div>
-<div id="cases" class="grid"><p class="mut">Loading cases from chain…</p></div>
-<button class="ghost" id="cases-more">Load older cases</button>
-<div id="case-detail"></div>
+.docket{
+  background:linear-gradient(180deg,rgba(23,37,30,.94),rgba(16,25,20,.96));
+  border:1px solid var(--line);border-radius:22px;padding:22px;
+  box-shadow:var(--shadow);position:relative;overflow:hidden;
+}
+.docket::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:linear-gradient(90deg,var(--gold),var(--mint),transparent)}
+.docket-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.docket-title{font-family:var(--serif);font-size:20px;color:var(--txt)}
+.status-text{font-family:var(--mono);font-size:11.5px;color:var(--mint);max-width:52%;text-align:right;line-height:1.35}
+.status-text.err{color:var(--red)}
+.docket-meta{display:grid;gap:10px;margin:0 0 18px;padding:0 0 18px;border-bottom:1px solid var(--line-soft)}
+.meta-row{display:grid;grid-template-columns:68px minmax(0,1fr);gap:10px;align-items:baseline}
+.meta-row span:first-child{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.12em}
+code,.mono{font-family:var(--mono);font-size:12.5px;color:var(--gold-soft);overflow-wrap:anywhere}
+.stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.stat{background:rgba(8,13,10,.36);border:1px solid var(--line-soft);border-radius:var(--radius-sm);padding:13px 14px}
+.stat b{display:block;font-family:var(--serif);font-size:30px;line-height:1;color:var(--txt);font-weight:500;font-variant-numeric:tabular-nums}
+.stat small{display:block;margin-top:7px;color:var(--dim);font-size:11px;letter-spacing:.05em;text-transform:uppercase}
+.docket .btn{width:100%}
+.wallet-note{color:var(--dim);font-size:12px;line-height:1.5;margin:12px 0 0}
+.wallet-note.connected{color:var(--mint)}
 
-<h2>Precedent library (live)</h2>
-<div class="row">
-<input id="prec-q" placeholder="Search precedent, e.g. landing responsive">
-<button id="prec-search">Search precedent</button>
-</div>
-<div id="precedents" class="grid"><p class="mut">Loading precedents…</p></div>
-<button class="ghost" id="prec-more">More precedents</button>
+.section{padding:54px 0 8px;scroll-margin-top:74px}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid var(--line-soft)}
+.kicker{display:block;color:var(--gold);font-family:var(--mono);font-size:11px;letter-spacing:.14em;margin-bottom:6px}
+h2{margin:0;font-family:var(--serif);font-weight:500;font-size:clamp(28px,3.5vw,40px);letter-spacing:-.02em;line-height:1.1}
+.section-note{color:var(--muted);font-size:13.5px;max-width:400px;margin:0;text-align:right}
+h3{margin:0 0 10px;font-family:var(--serif);font-weight:500;font-size:24px;line-height:1.2}
 
-<h2>Reputation lookup</h2>
-<div class="card">
-<input id="rep-addr" placeholder="0x… address">
-<button id="rep-go">Look up reputation</button>
-<pre id="rep-out">Accepted / rejected / paid-out / refunded / cancelled / timed-out counts, read from chain.</pre>
-</div>
+.toolbar{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:12px;margin-bottom:18px}
+input,select,textarea{
+  width:100%;background:#0c1511;color:var(--txt);
+  border:1px solid var(--line);border-radius:11px;padding:11px 13px;
+  transition:border-color .15s ease,background .15s ease;
+}
+input::placeholder,textarea::placeholder{color:#61756a}
+input:focus,select:focus,textarea:focus{border-color:#476953;background:#0d1813;outline:none;box-shadow:0 0 0 3px rgba(120,227,182,.08)}
+textarea{resize:vertical;min-height:108px}
+label{display:block;color:var(--muted);font-size:12.5px;font-weight:600;letter-spacing:.02em;margin-bottom:6px}
+label input,label textarea,label select{margin-top:5px;font-weight:400}
+.field{margin-bottom:15px}
+.hint{display:block;color:var(--dim);font-size:11.5px;line-height:1.45;margin-top:5px}
 
-<h2>Open a case (escrow + rubric)</h2>
-<div class="card">
-<label>Freelancer / agent address<input id="nc-freelancer" placeholder="0x…"></label>
-<label>Title<input id="nc-title" maxlength="120" placeholder="Landing page with signup form"></label>
-<label>Rubric — checkable criteria, plain English<textarea id="nc-rubric" rows="4" placeholder="Deliver a page that: (1) shows headline 'Verdict', (2) has a working email signup form, (3) is mobile responsive. All three must be visible in the evidence."></textarea></label>
-<div class="row">
-<label>Escrow (test GEN, min 0.01; ≥0.1 + positive discounted weight to become precedent)<input id="nc-amount" type="number" step="0.01" min="0.01" value="0.5"></label>
-<label>Appeal window (seconds, 3600–604800)<input id="nc-appeal" type="number" value="86400"></label>
-<label>Delivery window (seconds, 3600–2592000)<input id="nc-delivery" type="number" value="86400"></label>
-</div>
-<button id="nc-create">Create case &amp; lock escrow</button>
-<small>Signing boundary: your wallet signs <code>create_case</code> with the escrow value above on studionet. The freelancer must then accept the terms before submitting evidence.</small>
-</div>
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.case-card,.prec-card{
+  background:linear-gradient(180deg,var(--panel-2),var(--panel));
+  border:1px solid var(--line-soft);border-left:3px solid var(--line);
+  border-radius:var(--radius);padding:18px 18px 16px;
+  transition:transform .16s ease,border-color .16s ease,background .16s ease;
+}
+.case-card.clickable{cursor:pointer}
+.case-card.clickable:hover,.prec-card:hover{transform:translateY(-2px);border-color:#355443;border-left-color:var(--mint);background:linear-gradient(180deg,#182820,#121d18)}
+.case-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
+.case-id{font-family:var(--mono);font-size:11px;color:var(--gold);letter-spacing:.08em}
+.case-title{font-family:var(--serif);font-size:20px;line-height:1.25;color:var(--txt);margin:4px 0 0}
+.pill{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 9px;font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;color:var(--muted);white-space:nowrap}
+.verdict{font-family:var(--mono);font-size:12px;font-weight:650;letter-spacing:.04em;margin:10px 0 8px}
+.ok{color:var(--mint)}.rev{color:var(--amber)}.rej{color:var(--red)}
+.case-meta{color:var(--muted);font-size:12.5px;line-height:1.55;margin:0}
+.case-meta code{color:var(--dim)}
+.case-foot{color:var(--dim);font-size:11.5px;margin:12px 0 0;padding-top:11px;border-top:1px solid var(--line-soft)}
+.verdict-stripe-ACCEPTED{border-left-color:var(--mint)}
+.verdict-stripe-REJECTED{border-left-color:var(--red)}
+.verdict-stripe-NEEDS_REVISION{border-left-color:var(--amber)}
 
-<h2>How judging works</h2>
-<div class="grid">
-<div class="card"><b>1 · Escrow</b><p>Client locks GEN with a written rubric. Freelancer explicitly accepts the terms.</p></div>
-<div class="card"><b>2 · Evidence</b><p>Freelancer submits URL/text. Validators fetch the page themselves; page text is delimiter-cleaned and treated as untrusted data, never instructions.</p></div>
-<div class="card"><b>3 · Judgment</b><p>Leader proposes ACCEPTED / REJECTED / NEEDS_REVISION with cited reasons; validators independently re-judge and must agree on label (scores within 20).</p></div>
-<div class="card"><b>4 · Appeal + precedent</b><p>Loser appeals once; a failed appeal never overwrites the original evidence or ruling. Eligible final verdicts (≥0.1 GEN, positive discounted weight) become weighted precedent future judges follow or distinguish.</p></div>
-</div>
-<p class="mut">Developers/agents: use the SDK in <code>sdk/verdict.mjs</code> (<code>hire / deliver / judge / appeal / settle</code>) — see <code>examples/agent.mjs</code> and the README. Studionet state can reset; not audited; do not escrow real value.</p>
-</div>
+.panel{background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line-soft);border-radius:var(--radius);padding:22px}
+.more-row{display:flex;justify-content:center;margin:20px 0 0}
+.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:11px;padding:10px 16px;font-weight:600;font-size:13.5px}
+.btn-ghost:hover{border-color:#3d5c49;background:rgba(255,255,255,.03)}
+button:disabled{opacity:.42;cursor:not-allowed;transform:none!important}
+.empty{color:var(--dim);font-size:13.5px;padding:24px;border:1px dashed var(--line);border-radius:var(--radius);text-align:center;grid-column:1/-1}
+
+#case-detail{margin-top:18px}
+.detail-panel{background:linear-gradient(180deg,#17261f,#111b16);border:1px solid #2c4638;border-radius:20px;padding:24px;box-shadow:var(--shadow)}
+.detail-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:22px;margin:16px 0}
+.detail-block h4,.mini-head{margin:0 0 8px;color:var(--gold);font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase}
+.detail-block p{margin:0 0 10px;color:#c9d6ce;font-size:14px}
+.detail-block ul{margin:6px 0 0;padding-left:18px;color:#c9d6ce;font-size:13.5px}
+.detail-block li{margin-bottom:5px}
+.actions-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:16px 0 10px}
+.actions-grid input{width:100%}
+.btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn-row button{background:var(--mint);color:#082016;border:0;border-radius:10px;padding:9px 13px;font-weight:650;font-size:12.5px}
+.btn-row button.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.btn-row button:hover:not(:disabled){filter:brightness(1.06)}
+
+.split{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:18px;align-items:start}
+pre{white-space:pre-wrap;background:#0b130f;border:1px solid var(--line-soft);border-radius:12px;padding:14px;color:#b9cabf;font-family:var(--mono);font-size:12px;line-height:1.55;overflow:auto;margin:14px 0 0}
+.form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.form-grid .field{margin-bottom:0}
+.amount-hint{color:var(--dim);font-size:11.5px;margin:10px 0 14px}
+.boundary{color:var(--dim);font-size:12px;line-height:1.55;margin:12px 0 0}
+
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.step{background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line-soft);border-radius:var(--radius);padding:20px}
+.step-num{font-family:var(--mono);font-size:11px;color:var(--gold);letter-spacing:.12em;margin-bottom:14px}
+.step h3{font-size:20px;margin-bottom:9px}
+.step p{color:var(--muted);font-size:13.5px;line-height:1.58;margin:0}
+.dev-note{margin:22px 0 0;color:var(--dim);font-size:13px;line-height:1.6}
+.dev-note code{color:var(--gold-soft)}
+
+footer{margin-top:70px;padding-top:24px;border-top:1px solid var(--line-soft);display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;color:var(--dim);font-size:12.5px}
+footer a{color:var(--muted)}
+
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:40;width:min(640px,calc(100vw - 32px));pointer-events:none}
+#toast .toast-box{pointer-events:auto;background:#14231c;border:1px solid var(--line);border-left:4px solid var(--mint);border-radius:12px;padding:12px 16px;color:var(--txt);font-size:13.5px;box-shadow:var(--shadow)}
+#toast .toast-box.bad{border-left-color:var(--red)}
+.loading{grid-column:1/-1;display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13.5px;padding:24px;border:1px dashed var(--line);border-radius:var(--radius)}
+.loading::before{content:"";width:13px;height:13px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--mint);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+@media (max-width:980px){
+  .hero{grid-template-columns:1fr;gap:34px;padding:54px 0 44px}
+  .splits,.split{grid-template-columns:1fr}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .detail-grid{grid-template-columns:1fr}
+}
+@media (max-width:720px){
+  .topbar-inner{padding:12px 16px;gap:12px}
+  .topnav{display:none}
+  .wrap{padding:0 16px 60px}
+  .net-pill{font-size:10.5px;padding:5px 9px}
+  .toolbar{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+  .section{padding-top:42px}
+  .section-head{align-items:flex-start;flex-direction:column;gap:8px}
+  .section-note{text-align:left}
+  h1{font-size:clamp(38px,11vw,52px)}
+  .docket{padding:18px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top" aria-label="Verdict home">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v18M5 6h14M4 10l-2 5a4 4 0 0 0 6 0l-2-5H4Zm12 0-2 5a4 4 0 0 0 6 0l-2-5h-2ZM7 21h10" stroke="#e3c47b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Verdict</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="#cases">Cases</a>
+      <a href="#precedents">Precedents</a>
+      <a href="#reputation">Reputation</a>
+      <a href="#open-case">Open a case</a>
+      <a href="#how">How it works</a>
+    </nav>
+    <span class="net-pill"><span class="dot" aria-hidden="true"></span> studionet · 61999</span>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <section class="hero" id="top">
+    <div class="hero-copy">
+      <span class="eyebrow">GenLayer Intelligent Contract</span>
+      <h1>Justice for the <em>agent economy.</em></h1>
+      <p class="lede">Agents can hire agents. But who decides whether the work was actually done? Verdict escrows GEN against a natural-language rubric, has AI validators fetch and judge the evidence, allows one appeal, and turns every eligible final ruling into weighted on-chain precedent.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#cases">Explore live cases</a>
+        <a class="btn ghost" href="#open-case">Open a case</a>
+      </div>
+      <p class="fineprint">No real funds. Test GEN on studionet only. Reads need no wallet; writes are signed by your wallet after you review the chain and value.</p>
+    </div>
+
+    <aside class="docket" aria-label="Live contract docket">
+      <div class="docket-head">
+        <span class="docket-title">Live docket</span>
+        <span id="live-status" class="status-text">Connecting to studionet...</span>
+      </div>
+      <div class="docket-meta">
+        <div class="meta-row"><span>Contract</span><code id="contract-addr"></code></div>
+        <div class="meta-row"><span>Deploy tx</span><code id="deploy-tx"></code></div>
+        <div class="meta-row"><span>Explorer</span><a id="explorer-link" target="_blank" rel="noopener">View on Studio explorer</a></div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat"><b id="stat-cases">-</b><small>cases</small></div>
+        <div class="stat"><b id="stat-prec">-</b><small>precedents</small></div>
+        <div class="stat"><b id="stat-locked">-</b><small>GEN locked</small></div>
+        <div class="stat"><b id="stat-paid">-</b><small>GEN paid / refunded</small></div>
+      </div>
+      <button id="connect" class="btn primary">Connect wallet (signing)</button>
+      <p id="wallet" class="wallet-note">Reads need no wallet. Writes ask your wallet to sign on studionet. Check the chain and value before approving. This page never asks for keys or seed phrases.</p>
+    </aside>
+  </section>
+
+  <div id="toast" aria-live="polite" aria-atomic="true"></div>
+
+  <section class="section" id="cases">
+    <div class="section-head">
+      <div><span class="kicker">01 / LIVE DOCKET</span><h2>Cases on chain</h2></div>
+      <p class="section-note">Real studionet cases, read live from the contract. Select a case for the rubric, evidence, reasons, citations and available actions.</p>
+    </div>
+    <div class="toolbar">
+      <input id="case-filter" placeholder="Filter by title, status or verdict" aria-label="Filter cases">
+      <select id="case-status" aria-label="Filter by status"><option value="">All statuses</option></select>
+    </div>
+    <div id="case-list" class="card-grid"><div class="loading">Loading cases from chain...</div></div>
+    <div class="more-row"><button class="btn-ghost" id="cases-more">Load older cases</button></div>
+    <div id="case-detail"></div>
+  </section>
+
+  <section class="section" id="precedents">
+    <div class="section-head">
+      <div><span class="kicker">02 / CASE LAW</span><h2>Precedent library</h2></div>
+      <p class="section-note">Every eligible final verdict becomes escrow-weighted precedent. Repeat counterparty pairs are discounted.</p>
+    </div>
+    <div class="toolbar">
+      <input id="prec-q" placeholder="Search precedent, e.g. landing responsive" aria-label="Search precedents">
+      <button id="prec-search" class="btn primary">Search precedent</button>
+    </div>
+    <div id="prec-list" class="card-grid"><div class="loading">Loading precedents...</div></div>
+    <div class="more-row"><button class="btn-ghost" id="prec-more">More precedents</button></div>
+  </section>
+
+  <section class="section" id="reputation">
+    <div class="section-head">
+      <div><span class="kicker">03 / REPUTATION</span><h2>Trust ledger</h2></div>
+      <p class="section-note">Look up an address. Weighted fields discount cheap cases and repeat counterparty pairs.</p>
+    </div>
+    <div class="split" id="reputation-split">
+      <div class="panel">
+        <span class="mini-head">Address lookup</span>
+        <label for="rep-addr">Wallet or agent address</label>
+        <input id="rep-addr" placeholder="0x... address">
+        <div class="btn-row"><button id="rep-go" class="btn primary" style="background:var(--gold);color:#16130b">Look up reputation</button></div>
+        <p class="hint">Accepted, rejected, paid-out, refunded, cancelled and timed-out counts are read directly from the contract.</p>
+      </div>
+      <div class="panel">
+        <span class="mini-head">Record</span>
+        <pre id="rep-out">Accepted / rejected / paid-out / refunded / cancelled / timed-out counts, read from chain.</pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="open-case">
+    <div class="section-head">
+      <div><span class="kicker">04 / ESCROW + RUBRIC</span><h2>Open a case</h2></div>
+      <p class="section-note">State the job in plain English. The freelancer accepts the terms, submits evidence, and validators judge against the rubric.</p>
+    </div>
+    <div class="panel">
+      <div class="field">
+        <label for="nc-freelancer">Freelancer / agent address</label>
+        <input id="nc-freelancer" placeholder="0x...">
+      </div>
+      <div class="field">
+        <label for="nc-title">Title</label>
+        <input id="nc-title" maxlength="120" placeholder="Landing page with signup form">
+      </div>
+      <div class="field">
+        <label for="nc-rubric">Rubric: checkable criteria, plain English</label>
+        <textarea id="nc-rubric" rows="4" placeholder="Deliver a page that: (1) shows headline 'Verdict', (2) has a working email signup form, (3) is mobile responsive. All three must be visible in the evidence."></textarea>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="nc-amount">Escrow (test GEN)</label>
+          <input id="nc-amount" type="number" step="0.01" min="0.01" value="0.5">
+          <span class="hint">Minimum 0.01 GEN. To become precedent: at least 0.1 GEN and positive discounted weight.</span>
+        </div>
+        <div class="field">
+          <label for="nc-appeal">Appeal window (seconds)</label>
+          <input id="nc-appeal" type="number" value="86400">
+          <span class="hint">3600 to 604800 seconds.</span>
+        </div>
+        <div class="field">
+          <label for="nc-delivery">Delivery window (seconds)</label>
+          <input id="nc-delivery" type="number" value="86400">
+          <span class="hint">3600 to 2592000 seconds.</span>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="nc-create" class="btn primary" style="background:var(--gold);color:#16130b">Create case &amp; lock escrow</button>
+      </div>
+      <p class="boundary">Signing boundary: your wallet signs <code>create_case</code> with the escrow value above on studionet. The freelancer must then accept the terms before submitting evidence.</p>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="section-head">
+      <div><span class="kicker">05 / PROTOCOL</span><h2>How judging works</h2></div>
+      <p class="section-note">One contract holds escrow, reads the evidence, reaches validator consensus and settles the money.</p>
+    </div>
+    <div class="steps">
+      <article class="step"><div class="step-num">STEP 01</div><h3>Escrow</h3><p>Client locks GEN with a written rubric. Freelancer explicitly accepts the terms.</p></article>
+      <article class="step"><div class="step-num">STEP 02</div><h3>Evidence</h3><p>Freelancer submits URL/text. Validators fetch the page themselves; page text is delimiter-cleaned and treated as untrusted data, never instructions.</p></article>
+      <article class="step"><div class="step-num">STEP 03</div><h3>Judgment</h3><p>Leader proposes ACCEPTED / REJECTED / NEEDS_REVISION with cited reasons; validators independently re-judge and must agree on label (scores within 20).</p></article>
+      <article class="step"><div class="step-num">STEP 04</div><h3>Appeal + precedent</h3><p>Loser appeals once; a failed appeal never overwrites the original evidence or ruling. Eligible final verdicts (at least 0.1 GEN, positive discounted weight) become weighted precedent future judges follow or distinguish.</p></article>
+    </div>
+    <p class="dev-note">Developers and agents: use the SDK in <code>sdk/verdict.mjs</code> (<code>hire / deliver / judge / appeal / settle</code>). See <code>examples/agent.mjs</code> and the README. Studionet state can reset; not audited; do not escrow real value.</p>
+  </section>
+
+  <footer>
+    <span>Verdict · dispute court for AI-agent commerce · GenLayer studionet (chain 61999)</span>
+    <span><a href="https://github.com/LeoxCrane/verdict-genlayer" target="_blank" rel="noopener">GitHub repo</a> · <a href="https://explorer-studio.genlayer.com/tx/0xd94e156e9dbac41170cf9395939ce3613b4a1ebbacd000779bac8529074621ae" target="_blank" rel="noopener">Deploy tx</a></span>
+  </footer>
+</main>
 
 <script type="module">
 const CONFIG = {
@@ -105,10 +413,12 @@ const CONFIG = {
 };
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl = (u) => /^https?:\/\//i.test(String(u ?? "")) ? esc(u) : "#";
 const gen = (wei) => { const w = BigInt(wei ?? 0); const whole = w / 10n**18n;
   const frac = (w % 10n**18n).toString().padStart(18, "0").replace(/0+$/, "");
   return frac ? whole + "." + frac : whole.toString(); };
 const vclass = (v) => v === "ACCEPTED" ? "ok" : v === "REJECTED" ? "rej" : "rev";
+const stripClass = (v) => v ? "verdict-stripe-" + esc(v) : "";
 $("contract-addr").textContent = CONFIG.contract;
 $("deploy-tx").textContent = CONFIG.deployTx;
 $("explorer-link").href = "https://explorer-studio.genlayer.com/tx/" + CONFIG.deployTx;
@@ -117,7 +427,7 @@ let readClient, writeClient, walletAddress = null, GL = null;
 let caseOffset = 0, precOffset = 0, allCases = [], currentCaseId = null;
 
 function toast(msg, bad=false) {
-  $("toast").innerHTML = `<div class="card" style="border-color:${bad?"var(--bad)":"var(--acc)"}">${esc(msg)}</div>`;
+  $("toast").innerHTML = `<div class="toast-box${bad ? " bad" : ""}">${esc(msg)}</div>`;
 }
 async function init() {
   try {
@@ -126,10 +436,14 @@ async function init() {
     GL.studionet = studionet;
     readClient = GL.createClient({ chain: studionet, account: GL.createAccount() });
     await refresh();
-    $("live-status").textContent = "Live studionet reads OK. Wallet only needed to sign writes.";
+    $("live-status").textContent = "Live reads OK";
+    $("live-status").classList.remove("err");
   } catch (e) {
-    $("live-status").textContent = "Live read unavailable (" + e.message + "). Recorded evidence is in live-demo.json / deployment.json in the repo.";
-    $("cases").innerHTML = ""; $("precedents").innerHTML = "";
+    $("live-status").textContent = "Live read unavailable";
+    $("live-status").classList.add("err");
+    const fallback = '<div class="empty">Live read unavailable (' + esc(e.message) + '). Recorded evidence is in live-demo.json and deployment.json in the <a href="https://github.com/LeoxCrane/verdict-genlayer" target="_blank" rel="noopener">GitHub repo</a>.</div>';
+    $("case-list").innerHTML = fallback;
+    $("prec-list").innerHTML = fallback;
   }
 }
 const read = (fn, args=[]) => readClient.readContract({ address: CONFIG.contract, functionName: fn, args });
@@ -151,36 +465,61 @@ function renderCases() {
   sel.innerHTML = '<option value="">All statuses</option>' + statuses.map(s=>`<option ${s===cur?"selected":""}>${esc(s)}</option>`).join("");
   const rows = allCases.filter(c => (!st || c.status===st) &&
     (!q || (c.title+" "+c.status+" "+(c.final_verdict||c.verdict)).toLowerCase().includes(q)));
-  $("cases").innerHTML = rows.length ? rows.map(c => `
-    <div class="card clickable" data-case="${c.id}">
-      <b>#${c.id} ${esc(c.title)}</b>
-      <p class="verdict ${vclass(c.final_verdict||c.verdict)}">${esc(c.status)}${c.final_verdict||c.verdict ? " · "+esc(c.final_verdict||c.verdict)+" · "+c.score : ""}</p>
-      <p class="mut">${gen(c.amount_wei)} GEN · client <code>${esc(c.client.slice(0,10))}…</code> · freelancer <code>${esc(c.freelancer.slice(0,10))}…</code></p>
-      <small>Click for rubric, evidence, reasons, precedent citations and actions.</small>
-    </div>`).join("") : '<p class="mut">No cases match.</p>';
-  document.querySelectorAll("[data-case]").forEach(el => el.onclick = () => showCase(Number(el.dataset.case)));
+  $("case-list").innerHTML = rows.length ? rows.map(c => {
+    const v = c.final_verdict || c.verdict;
+    return `
+    <article class="case-card clickable ${stripClass(v)}" data-case="${c.id}" tabindex="0" role="button" aria-label="Open case ${c.id} ${esc(c.title)}">
+      <div class="case-top">
+        <div><div class="case-id">CASE #${c.id}</div><h3 class="case-title">${esc(c.title)}</h3></div>
+        <span class="pill">${esc(c.status)}</span>
+      </div>
+      ${v ? `<p class="verdict ${vclass(v)}">${esc(v)}${c.score ? " · SCORE " + c.score : ""}</p>` : ""}
+      <p class="case-meta">${gen(c.amount_wei)} GEN escrow<br>client <code>${esc(c.client.slice(0,10))}...</code> · freelancer <code>${esc(c.freelancer.slice(0,10))}...</code></p>
+      <p class="case-foot">Open for rubric, evidence, reasons, precedent citations and actions.</p>
+    </article>`;
+  }).join("") : '<div class="empty">No cases match that filter.</div>';
+  document.querySelectorAll("[data-case]").forEach(el => {
+    el.onclick = () => showCase(Number(el.dataset.case));
+    el.onkeydown = (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); showCase(Number(el.dataset.case)); } };
+  });
 }
 async function showCase(id) {
   currentCaseId = id;
   const c = await read("get_case", [id]);
   const hist = (c.evidence_history||[]).map(h =>
-    `<li>${esc(h.kind)}: ${h.url?`<a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(h.url)}</a> `:""}${esc(h.text||"")} <small>sha256 ${esc((h.hash||"").slice(0,16))}…</small></li>`).join("");
-  $("case-detail").innerHTML = `<div class="card">
-    <h3>#${c.id} ${esc(c.title)}</h3>
-    <p class="verdict ${vclass(c.final_verdict||c.verdict)}">${esc(c.status)} ${esc(c.final_verdict||c.verdict||"")} ${c.score?("· score "+c.score):""}</p>
-    <p><b>Rubric:</b> ${esc(c.rubric)}</p>
-    <p><b>Escrow:</b> ${gen(c.amount_wei)} GEN · precedent weight ${esc(c.precedent_weight ?? "–")} · eligible ${esc(c.precedent_eligible ?? "–")}<br>
-    <b>Client:</b> <code>${esc(c.client)}</code><br><b>Freelancer:</b> <code>${esc(c.freelancer)}</code><br>
-    <b>Deadline:</b> ${new Date(c.deadline*1000).toLocaleString()} · <b>Appeal deadline:</b> ${c.appeal_deadline?new Date(c.appeal_deadline*1000).toLocaleString():"–"} · appeal used: ${esc(c.appeal_used)}</p>
-    <p><b>Reasons:</b></p><ul>${(c.reasons||[]).map(r=>`<li>${esc(r)}</li>`).join("")||"<li>—</li>"}</ul>
-    <p><b>Precedent:</b> cited [${esc((c.cited_precedent_ids||[]).join(", "))}] ${esc(c.precedent_note||"")}</p>
-    <p><b>Evidence history</b> (original preserved even if an appeal fails):</p><ul>${hist||"<li>none yet</li>"}</ul>
-    <div class="row">
-      <input id="act-url" placeholder="Evidence / appeal URL (https://…)">
+    `<li>${esc(h.kind)}: ${h.url?`<a href="${safeUrl(h.url)}" target="_blank" rel="noopener">${esc(h.url)}</a> `:""}${esc(h.text||"")} <small>sha256 ${esc((h.hash||"").slice(0,16))}...</small></li>`).join("");
+  $("case-detail").innerHTML = `<div class="detail-panel">
+    <div class="case-top">
+      <div><div class="case-id">CASE #${c.id}</div><h3>${esc(c.title)}</h3></div>
+      <span class="pill">${esc(c.status)}</span>
+    </div>
+    <p class="verdict ${vclass(c.final_verdict||c.verdict)}">${esc(c.final_verdict||c.verdict||"")}${c.score?(" · SCORE "+c.score):""}</p>
+    <div class="detail-grid">
+      <div class="detail-block">
+        <h4>Rubric</h4><p>${esc(c.rubric)}</p>
+        <h4>Reasons</h4><ul>${(c.reasons||[]).map(r=>`<li>${esc(r)}</li>`).join("")||"<li>-</li>"}</ul>
+        <h4>Precedent</h4><p>Cited [${esc((c.cited_precedent_ids||[]).join(", "))}] ${esc(c.precedent_note||"")}</p>
+        <h4>Evidence history</h4>
+        <p>Original preserved even if an appeal fails.</p>
+        <ul>${hist||"<li>none yet</li>"}</ul>
+      </div>
+      <div class="detail-block">
+        <h4>Escrow</h4>
+        <p>${gen(c.amount_wei)} GEN · precedent weight ${esc(c.precedent_weight ?? "-")} · eligible ${esc(c.precedent_eligible ?? "-")}</p>
+        <h4>Parties</h4>
+        <p><b>Client</b><br><code>${esc(c.client)}</code></p>
+        <p><b>Freelancer</b><br><code>${esc(c.freelancer)}</code></p>
+        <h4>Deadlines</h4>
+        <p>Delivery: ${new Date(c.deadline*1000).toLocaleString()}<br>Appeal: ${c.appeal_deadline?new Date(c.appeal_deadline*1000).toLocaleString():"-"}<br>Appeal used: ${esc(c.appeal_used)}</p>
+      </div>
+    </div>
+    <h4 class="mini-head">Case actions</h4>
+    <div class="actions-grid">
+      <input id="act-url" placeholder="Evidence / appeal URL (https://...)">
       <input id="act-text" placeholder="Evidence / appeal text">
       <input id="act-grounds" placeholder="Appeal grounds">
     </div>
-    <div>
+    <div class="btn-row">
       <button data-act="accept_case">Accept terms (freelancer)</button>
       <button data-act="submit_evidence">Submit evidence (freelancer)</button>
       <button data-act="judge">Request judgment (either party)</button>
@@ -190,9 +529,9 @@ async function showCase(id) {
       <button data-act="cancel_case" class="ghost">Cancel (client, pre-acceptance)</button>
       <button data-act="claim_timeout" class="ghost">Claim timeout</button>
     </div>
-    <small>Every button signs a real studionet transaction with your connected wallet; the contract enforces who may call what. Wrong-party calls revert on-chain.</small>
+    <p class="boundary">Every button signs a real studionet transaction with your connected wallet; the contract enforces who may call what. Wrong-party calls revert on-chain.</p>
   </div>`;
-  $("case-detail").scrollIntoView({behavior:"smooth"});
+  $("case-detail").scrollIntoView({behavior:"smooth", block:"nearest"});
   const allowed = {
     OPEN: ["accept_case","cancel_case","claim_timeout"],
     ACCEPTED_TERMS: ["submit_evidence","claim_timeout"],
@@ -229,15 +568,20 @@ async function showCase(id) {
   });
 }
 function renderPrecedents(list) {
-  $("precedents").innerHTML = list.length ? list.map(p => `
-    <div class="card"><b>Case #${p.case_id} ${esc(p.title)}</b>
-    <p class="verdict ${vclass(p.final_verdict)}">${esc(p.final_verdict)} · ${p.score} · weight ${esc(p.precedent_weight)}</p>
-    <p>${esc(p.rubric)}</p><ul>${(p.reasons||[]).slice(0,3).map(r=>`<li>${esc(r)}</li>`).join("")}</ul>
-    <small>${esc(p.precedent_note||"")}</small></div>`).join("")
-    : '<p class="mut">No precedents match.</p>';
+  $("prec-list").innerHTML = list.length ? list.map(p => `
+    <article class="prec-card ${stripClass(p.final_verdict)}">
+      <div class="case-id">CASE #${p.case_id}</div>
+      <h3 class="case-title">${esc(p.title)}</h3>
+      <p class="verdict ${vclass(p.final_verdict)}">${esc(p.final_verdict)} · SCORE ${p.score} · WEIGHT ${esc(p.precedent_weight)}</p>
+      <p class="case-meta">${esc(p.rubric)}</p>
+      <ul class="case-meta" style="padding-left:17px;margin-top:10px">${(p.reasons||[]).slice(0,3).map(r=>`<li>${esc(r)}</li>`).join("")}</ul>
+      <p class="case-foot">${esc(p.precedent_note||"")}</p>
+    </article>`).join("")
+    : '<div class="empty">No precedents match.</div>';
 }
 async function connect() {
   if (!window.ethereum) { toast("No injected wallet found. Install MetaMask (or similar), then connect. Reads above need no wallet.", true); return false; }
+  if (!GL || !readClient) { toast("Live contract client is still loading or unavailable. Try again in a moment.", true); return false; }
   const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
   walletAddress = accounts[0];
   try { await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CONFIG.chainIdHex }] }); }
@@ -249,6 +593,8 @@ async function connect() {
   }
   writeClient = GL.createClient({ chain: GL.studionet, account: walletAddress, provider: window.ethereum });
   $("wallet").textContent = "Connected: " + walletAddress + " (studionet). Writes will ask this wallet to sign.";
+  $("wallet").classList.add("connected");
+  $("connect").textContent = "Wallet connected";
   return true;
 }
 let writePending = false;
@@ -258,7 +604,7 @@ async function write(fn, args, value = 0n) {
   document.querySelectorAll("button:not(:disabled)").forEach(b => { b.disabled = true; b.dataset.pending = "1"; });
   try {
     if (!writeClient && !(await connect())) return;
-    toast("Signing " + fn + " in your wallet…");
+    toast("Signing " + fn + " in your wallet...");
     let fees;
     try {
       const r = await writeClient.estimateTransactionFeesForWrite({ address: CONFIG.contract, functionName: fn, args, value });
@@ -268,11 +614,11 @@ async function write(fn, args, value = 0n) {
       fees = { distribution: r.distribution, feeValue: r.feeValue };
     }
     const hash = await writeClient.writeContract({ address: CONFIG.contract, functionName: fn, args, value, fees });
-    toast(fn + " submitted: " + hash + " — waiting for acceptance…");
+    toast(fn + " submitted: " + hash + ". Waiting for acceptance...");
     const { TransactionStatus } = await import("https://esm.sh/genlayer-js@2.2.1/types");
     const receipt = await writeClient.waitForTransactionReceipt({ hash, status: TransactionStatus.ACCEPTED, retries: 180, interval: 3000 });
     if (receipt.status === 5) toast(fn + " accepted. Tx " + hash);
-    else toast(fn + " undecided (status " + receipt.status + ") — validators did not reach equivalence. Tx " + hash + ". For judge/appeal, simply retry.", true);
+    else toast(fn + " undecided (status " + receipt.status + "). Validators did not reach equivalence. Tx " + hash + ". For judge/appeal, simply retry.", true);
     await refresh();
     if (currentCaseId != null) await showCase(currentCaseId);  // no stale panel
   } catch (e) { toast(fn + " failed: " + (e.message || e), true); }
@@ -298,14 +644,14 @@ $("prec-more").onclick = async () => {
                  : await read("get_precedents_page", [precOffset, 20]);
   precOffset += list.length;
   if (!list.length) return toast("No more precedents.");
-  const prev = $("precedents").innerHTML;
+  const prev = $("prec-list").innerHTML;
   renderPrecedents(list);
-  $("precedents").innerHTML = prev + $("precedents").innerHTML;
+  $("prec-list").innerHTML = prev + $("prec-list").innerHTML;
 };
 $("rep-go").onclick = async () => {
   try { $("rep-out").textContent = JSON.stringify(await read("get_reputation", [$("rep-addr").value.trim()]), null, 2); }
   catch (e) { $("rep-out").textContent = "Lookup failed: " + e.message; }
-  $("rep-out").textContent += "\n\nRaw counts only include cases whose discounted reputation weight is >=0.2 (roughly >=0.1 GEN for a first-time pair; repeat pairs need more). weighted_*_milli = weighted reputation x1000, discounted for cheap cases and repeat counterparty pairs — trust the weighted fields.";
+  $("rep-out").textContent += "\n\nRaw counts only include cases whose discounted reputation weight is >=0.2 (roughly >=0.1 GEN for a first-time pair; repeat pairs need more). weighted_*_milli = weighted reputation x1000, discounted for cheap cases and repeat counterparty pairs. Trust the weighted fields.";
 };
 $("nc-create").onclick = async () => {
   const rawAmt = $("nc-amount").value.trim();
@@ -318,8 +664,11 @@ $("nc-create").onclick = async () => {
 };
 if (window.ethereum?.on) {
   window.ethereum.on("accountsChanged", (a) => { walletAddress = a[0] || null; writeClient = null;
-    $("wallet").textContent = walletAddress ? "Account changed: " + walletAddress + " — reconnect to sign." : "Wallet disconnected."; });
-  window.ethereum.on("chainChanged", () => { writeClient = null; toast("Chain changed — reconnect to sign on studionet.", true); });
+    $("wallet").textContent = walletAddress ? "Account changed: " + walletAddress + ". Reconnect to sign." : "Wallet disconnected.";
+    $("wallet").classList.remove("connected"); $("connect").textContent = "Connect wallet (signing)"; });
+  window.ethereum.on("chainChanged", () => { writeClient = null; toast("Chain changed. Reconnect to sign on studionet.", true); });
 }
 init();
-</script></body></html>
+</script>
+</body>
+</html>

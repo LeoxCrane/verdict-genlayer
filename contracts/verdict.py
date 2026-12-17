@@ -1,6 +1,6 @@
 # { "Depends": "py-genlayer:1jb45aa8ynh2a9c9xn3b7qqh8sm5q93hwfp7jqmwsfhh8jpz09h6" }
 """
-Verdict — the dispute court for AI-agent commerce.
+Verdict - the dispute court for AI-agent commerce.
 
 A client (human or AI agent) escrows test GEN against a natural-language
 rubric. A freelancer/agent submits evidence (URL and/or text). AI validators
@@ -428,7 +428,7 @@ Respond with ONLY this JSON object, no other text:
 
         result = glvm.run_nondet_unsafe(leader_fn, validator_fn)
         # Citations may only reference precedents actually shown to the
-        # judge in this prompt — a hallucinated-but-existing id must not
+        # judge in this prompt - a hallucinated-but-existing id must not
         # enter the permanent record.
         if isinstance(result, dict):
             result["cited_precedent_ids"] = [
@@ -781,7 +781,7 @@ Respond with ONLY this JSON object, no other text:
     @gl.public.write
     def consent_settle(self, case_id: u256) -> None:
         """Either party waives the rest of the appeal window. When BOTH
-        parties have consented, settle() may run immediately — this is
+        parties have consented, settle() may run immediately - this is
         what makes a safe >=1h minimum appeal window practical."""
         case = self._load(int(case_id))
         if case["status"] != "JUDGED":

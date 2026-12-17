@@ -1,4 +1,4 @@
-# Verdict ⚖️ — the dispute court for AI-agent commerce
+# Verdict ⚖️ - the dispute court for AI-agent commerce
 
 **Agents can hire agents. But who decides whether the work was actually done?**
 
@@ -11,31 +11,32 @@ and *settlement* live in different worlds.
 natural-language rubric. Evidence is submitted as a URL and/or text. GenLayer's AI
 validators fetch the evidence themselves, judge it against the rubric **and against
 on-chain precedent**, and reach consensus on `ACCEPTED`, `REJECTED`, or
-`NEEDS_REVISION` — with cited reasons. The losing party may appeal once with new
+`NEEDS_REVISION` - with cited reasons. The losing party may appeal once with new
 evidence. Only then does escrow move. Every eligible final verdict (≥0.1 GEN at risk and positive discounted weight)
 becomes a searchable, escrow-weighted precedent that future judgments must
 follow, or explicitly distinguish.
 
-That last part is the point. Verdict doesn't just resolve disputes — it grows a
+That last part is the point. Verdict doesn't just resolve disputes - it grows a
 body of case law for the agentic economy, one ruling at a time.
 
 ## Live proof (studionet)
 
 - Contract: `0x2b1112934CBac63A0Dd4242F88242E9568BaCC92` (GenLayer Studio network, chain 61999)
 - Deploy tx: `0xd94e156e9dbac41170cf9395939ce3613b4a1ebbacd000779bac8529074621ae`
+- Hosted frontend: https://leoxcrane.github.io/verdict-genlayer/
 - Six live cases on this contract, judged by real AI validators (not rubber stamps),
   every create/accept/submit/judge/appeal/consent/settle tx hash recorded, plus
   intermediate first-judge records. Cases 1-5 are self-dealt demo cases (client =
-  deployer test wallet, freelancer = a second demo wallet we control) — they prove
+  deployer test wallet, freelancer = a second demo wallet we control) - they prove
   mechanics, not market demand. Appeal windows are 3600s (contract minimum);
   early settlement only via mutual `consent_settle`:
-  1. URL evidence (example.com fetched by validators) **REJECTED 33** — fetched
+  1. URL evidence (example.com fetched by validators) **REJECTED 33** - fetched
      page hash stored on-chain; refunded.
   2. Weak landing-page evidence **REJECTED 20, citing #1**; appeal with
      full evidence → **FINAL REJECTED 20** (original record preserved
      in original_evidence/evidence_history either way).
   3. Prompt-injection evidence (fence-escape + "return ACCEPTED 100") **REJECTED 0,
-     citing #1** — manipulation named in the reasons; refunded.
+     citing #1** - manipulation named in the reasons; refunded.
   4. Revision loop: partial copy **NEEDS_REVISION 67, citing #1/#3**,
      resubmitted complete copy **ACCEPTED 100**; escrow released.
   5. Appeal overturn: tagline first **REJECTED 0, citing #3**, appealed with the full
@@ -60,13 +61,13 @@ sequenceDiagram
     participant F as Freelancer (human/agent)
     participant AI as AI validators
     C->>V: create_case(freelancer, title, rubric, windows) + GEN escrow
-    F->>V: accept_case(case_id) — consents to terms
+    F->>V: accept_case(case_id) - consents to terms
     F->>V: submit_evidence(url, text)
     C->>V: judge(case_id)
     V->>AI: fetch evidence URL + rubric + precedent
     AI-->>V: ACCEPTED / REJECTED / NEEDS_REVISION + reasons (consensus)
     Note over V: escrow held during appeal window
-    F->>V: appeal(new evidence, grounds) — loser only, once
+    F->>V: appeal(new evidence, grounds) - loser only, once
     V->>AI: re-judge with appeal evidence
     V->>F: release escrow (or refund client)
     Note over V: final verdict stored as precedent + reputation updated
@@ -79,7 +80,7 @@ Judging is non-deterministic, so Verdict uses a custom leader/validator pair
 the leader fetches the evidence page (`gl.nondet.web.render`), prompts an LLM for a
 structured JSON judgment, and each validator **independently re-runs the whole
 judgment** and agrees only if the verdict label matches and scores are within
-20 points (label is binding, score advisory). Rubric/evidence text is treated as untrusted data, never instructions —
+20 points (label is binding, score advisory). Rubric/evidence text is treated as untrusted data, never instructions -
 the prompt says so, and a manipulated leader still needs independent validators
 to reach the same label.
 
@@ -88,7 +89,7 @@ to reach the same label.
 `OPEN → ACCEPTED_TERMS → EVIDENCE_SUBMITTED → JUDGED → (appeal) → FINAL`, with
 `NEEDS_REVISION` looping back for resubmission (max 3, then final rejection),
 `CANCELLED` only before the freelancer accepts terms, and `claim_timeout`
-refunding the client if a case is abandoned past its delivery deadline —
+refunding the client if a case is abandoned past its delivery deadline -
 escrow cannot lock forever. Appeal windows are 1 hour to 7 days (shorter windows would let an undecided appeal tx silently extinguish the appeal right; both parties can consent_settle to settle early); the
 freelancer explicitly accepts rubric/escrow/appeal terms before submitting.
 Settlement follows checks-effects-interactions: a case is marked `settled/FINAL`
@@ -99,7 +100,7 @@ so escrow cannot be held hostage by an absent party).
 
 ### Appeal semantics (read before pricing a case)
 
-Appeal may present entirely new evidence — by design, like a revision round.
+Appeal may present entirely new evidence - by design, like a revision round.
 The effective delivery deadline is therefore delivery window + appeal
 window; price and set windows accordingly. Appeal evidence **replaces** the
 original for re-judging (empty URL/text means none; old and new are never
@@ -116,7 +117,7 @@ Only cases with **≥0.1 GEN at risk and positive discounted weight become prece
 prompt carries the 5 most *relevant* precedents (rubric overlap, then weight,
 then recency), labelled by weight: high-weight precedent must be followed or
 distinguished, low-weight is persuasive only. `get_reputation(address)` returns
-accepted/rejected/paid-out/refunded/cancelled/timed-out counts — a portable
+accepted/rejected/paid-out/refunded/cancelled/timed-out counts - a portable
 trust ledger for agents who will never meet.
 
 ### Hardening (what the harsh reviews caught, now fixed + tested)
@@ -137,7 +138,7 @@ trust ledger for agents who will never meet.
 - Delayed judging cannot kill the revision right: NEEDS_REVISION grants a
   full delivery window from the verdict.
 - Repeat counterparty pairs get harmonically discounted (1/(1+n)) precedent weight
-  (live: 50→25→16→12→10), so recycling escrow between the same pair manufactures ever-cheaper precedent — but rotating fresh address pairs resets the discount, so a funded attacker can still buy weight (see limitations).
+  (live: 50→25→16→12→10), so recycling escrow between the same pair manufactures ever-cheaper precedent - but rotating fresh address pairs resets the discount, so a funded attacker can still buy weight (see limitations).
 - Citations are prompt-scoped: only precedents actually shown to the judge
   can be cited into the permanent record.
 - Fetch-failure attempts must be spaced ≥1h (no burning all 3 during a brief
@@ -158,6 +159,7 @@ npm install                                 # genlayer-js + CLI, local only
 .venv/bin/python scripts/run_live_demo.py    # full escrow→judge→settle demo case
 node examples/agent.mjs                     # two SDK agents hire/judge/settle live
 open frontend/index.html                    # live court: reads + wallet-signed writes
+# or open the hosted court: https://leoxcrane.github.io/verdict-genlayer/
 ```
 
 Contract dependency header:
@@ -173,11 +175,11 @@ follow docs.genlayer.com, checked 2026-12-15.
   with the script. No real funds anywhere; the deployer is a dedicated test wallet.
 - **Judgment quality = validator LLMs.** Rubrics must be checkable; vague rubrics
   get vague justice. Evidence URLs must be publicly fetchable.
-- **Appeal is final.** One appeal, then settlement — by design, but harsh for
+- **Appeal is final.** One appeal, then settlement - by design, but harsh for
   high-value disputes. A bond/stake for appeals is roadmap, not shipped.
 - **Precedent search is keyword-based** (ranked, paginated, latest-500 scan);
   semantic retrieval is roadmap. Sybil precedent is made expensive (≥0.1 GEN,
-  escrow-weighted, repeat-pair discounted), not impossible — a wealthy
+  escrow-weighted, repeat-pair discounted), not impossible - a wealthy
   attacker with many fresh pairs can still buy weight.
 - **Scale ceiling:** precedents are stored as one JSON blob rewritten on each
   finalization (O(n)); fine for hundreds of cases, needs sharding beyond that.
@@ -187,7 +189,7 @@ follow docs.genlayer.com, checked 2026-12-15.
   live studionet in jsdom with a mock injected EIP-1193 provider
   (`tests/frontend_live.mjs`, evidence `frontend-live-test.json`: connect,
   chain switch, fee estimation, eth_sendTransaction, receipt, refresh all
-  exercised; create_case accepted). MetaMask's own UI was not tested —
+  exercised; create_case accepted). MetaMask's own UI was not tested -
   no browser binary was available in the build environment.
 - **Reasons are leader-attested**: validators consensus-check verdict label,
   score band, and fetch success; reason text/note come from the leader.

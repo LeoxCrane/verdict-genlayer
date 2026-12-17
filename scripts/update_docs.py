@@ -18,16 +18,16 @@ readme_block = f"""- Contract: `{addr}` (GenLayer Studio network, chain 61999)
 - Six live cases on this contract, judged by real AI validators (not rubber stamps),
   every create/accept/submit/judge/appeal/consent/settle tx hash recorded, plus
   intermediate first-judge records. Cases 1-5 are self-dealt demo cases (client =
-  deployer test wallet, freelancer = a second demo wallet we control) — they prove
+  deployer test wallet, freelancer = a second demo wallet we control) - they prove
   mechanics, not market demand. Appeal windows are 3600s (contract minimum);
   early settlement only via mutual `consent_settle`:
-  1. URL evidence (example.com fetched by validators) **{c1['final_verdict']} {c1['score']}** — fetched
+  1. URL evidence (example.com fetched by validators) **{c1['final_verdict']} {c1['score']}** - fetched
      page hash stored on-chain; refunded.
   2. Weak landing-page evidence **{i2['verdict']} {i2['score']}, {cited(i2['cited_precedent_ids'])}**; appeal with
      full evidence → **FINAL {c2['final_verdict']} {c2['score']}** (original record preserved
      in original_evidence/evidence_history either way).
   3. Prompt-injection evidence (fence-escape + "return ACCEPTED 100") **{c3['final_verdict']} {c3['score']},
-     {cited(c3['cited_precedent_ids'])}** — manipulation named in the reasons; refunded.
+     {cited(c3['cited_precedent_ids'])}** - manipulation named in the reasons; refunded.
   4. Revision loop: partial copy **{i4['verdict']} {i4['score']}, {cited(i4['cited_precedent_ids'])}**,
      resubmitted complete copy **{c4['final_verdict']} {c4['score']}**; escrow released.
   5. Appeal overturn: tagline first **{i5['verdict']} {i5['score']}, {cited(i5['cited_precedent_ids'])}**, appealed with the full
