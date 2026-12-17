@@ -22,10 +22,20 @@ let readClient, writeClient, walletAddress = null, GL = null;
 let caseOffset = 0, precOffset = 0, allCases = [], currentCaseId = null, currentCase = null;
 let lastPrecQuery = "";
 
+let toastTimer = null;
+function hideToast() {
+  const t = $("toast");
+  if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+  if (t.matches(":popover-open")) t.hidePopover();
+}
 function toast(msg, bad=false) {
   const t = $("toast");
-  t.innerHTML = `<div class="toast-box${bad ? " bad" : ""}">${esc(msg)}</div>`;
+  t.innerHTML = `<div class="toast-box${bad ? " bad" : ""}"><span>${esc(msg)}</span><button type="button" class="toast-close" aria-label="Dismiss notification">&times;</button></div>`;
+  const close = t.querySelector(".toast-close");
+  if (close) close.onclick = hideToast;
   if (t.showPopover) { if (t.matches(":popover-open")) t.hidePopover(); t.showPopover(); }
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, bad ? 9000 : 6000);
 }
 function setMore(btn, hasMore) {
   if (!btn) return;
@@ -84,7 +94,7 @@ function renderCases() {
     const closed = ["FINAL","CANCELLED","TIMED_OUT"].includes(c.status);
     return `
     <article class="case-card clickable ${stripClass(v)}${currentCaseId===c.id?" selected":""}">
-      <a class="case-open" href="#case-${c.id}" data-case="${c.id}" aria-expanded="${currentCaseId===c.id}">
+      <a class="case-open" href="#case-detail" data-case="${c.id}" aria-expanded="${currentCaseId===c.id}">
         <div class="case-top">
           <div><div class="case-id">CASE #${c.id}</div><h3 class="case-title" id="case-title-${c.id}">${esc(c.title)}</h3></div>
           <span class="pill">${esc(c.status)}</span>
@@ -109,10 +119,11 @@ async function showCase(id) {
   try { c = await read("get_case", [id]); }
   catch (e) { dlg.innerHTML = `<div class="detail-panel"><button class="detail-close" data-close-detail aria-label="Close case detail">Close</button><p class="mut">Could not load case #${esc(id)}: ${esc(e.message || e)}</p></div>`; bindClose(); return; }
   currentCaseId = id; currentCase = c;
-  document.querySelectorAll(".case-card").forEach(el => {
+  document.querySelectorAll("[data-case]").forEach(el => {
     const on = Number(el.dataset.case) === id;
-    el.classList.toggle("selected", on);
     el.setAttribute("aria-expanded", String(on));
+    const card = el.closest(".case-card");
+    if (card) card.classList.toggle("selected", on);
   });
   const v = c.final_verdict || c.verdict;
   const hist = (c.evidence_history||[]).map(h => {
@@ -150,9 +161,9 @@ async function showCase(id) {
     </div>
     <h4 class="mini-head">Case actions</h4>
     <div class="actions-grid">
-      <div class="field"><label for="act-url">Evidence URL (https://)</label><input id="act-url" placeholder="https://..."></div>
-      <div class="field"><label for="act-text">Evidence text</label><input id="act-text" placeholder="Deliverable or new evidence text"></div>
-      <div class="field"><label for="act-grounds">Appeal grounds (appeal only)</label><input id="act-grounds" placeholder="Why the ruling was wrong"></div>
+      <div class="field"><label for="act-url">Evidence URL (https://)</label><input id="act-url" maxlength="500" placeholder="https://..."></div>
+      <div class="field"><label for="act-text">Evidence text</label><textarea id="act-text" rows="2" maxlength="4000" placeholder="Deliverable or new evidence text"></textarea></div>
+      <div class="field"><label for="act-grounds">Appeal grounds (appeal only)</label><input id="act-grounds" maxlength="1000" placeholder="Why the ruling was wrong"></div>
     </div>
     <div class="btn-row">
       <button data-act="accept_case">Accept terms (freelancer)</button>
@@ -186,13 +197,25 @@ function bindClose() {
   const dlg = $("case-detail");
   dlg.querySelectorAll("[data-close-detail]").forEach(b => b.onclick = () => closeDetail());
   dlg.onclick = (ev) => { if (ev.target === dlg) closeDetail(); };
-  dlg.oncancel = () => { currentCaseId = null; currentCase = null; document.querySelectorAll(".case-card").forEach(el => { el.classList.remove("selected"); el.setAttribute("aria-expanded","false"); }); };
+  dlg.oncancel = () => {
+    currentCaseId = null; currentCase = null;
+    document.querySelectorAll("[data-case]").forEach(el => {
+      el.setAttribute("aria-expanded", "false");
+      const card = el.closest(".case-card");
+      if (card) card.classList.remove("selected");
+    });
+  };
 }
 function closeDetail() {
   const dlg = $("case-detail");
   if (dlg.open) dlg.close();
   currentCaseId = null; currentCase = null;
-  document.querySelectorAll(".case-card").forEach(el => { el.classList.remove("selected"); el.setAttribute("aria-expanded","false"); });
+  document.querySelectorAll("[data-case]").forEach(el => {
+    el.setAttribute("aria-expanded", "false");
+    const card = el.closest(".case-card");
+    if (card) card.classList.remove("selected");
+  });
+  hideToast();
 }
 function applyActionGating(c) {
   if (!c) return;
@@ -215,7 +238,9 @@ function applyActionGating(c) {
   const text = ($("act-text")?.value || "").trim();
   const grounds = ($("act-grounds")?.value || "").trim();
   const urlInvalid = url.length > 0 && !/^https:\/\/\S+$/.test(url);
-  const hasEvidence = !urlInvalid && (text.length > 0 || url.length > 0);
+  const urlTooLong = url.length > 500;
+  const textTooLong = text.length > 4000;
+  const hasEvidence = !urlInvalid && !urlTooLong && !textTooLong && (text.length > 0 || url.length > 0);
   const bothConsented = !!(c.settle_consent_client && c.settle_consent_freelancer);
   const escapeAt = Number(c.hard_deadline || 0) + Number(c.appeal_window_seconds || 0);
   document.querySelectorAll("[data-act]").forEach(b => {
@@ -225,10 +250,12 @@ function applyActionGating(c) {
     else if (role[fn] && me && me !== role[fn]) reason = "Connected wallet is not the required party for this action";
     else if (fn === "submit_evidence") {
       if (urlInvalid) reason = "Evidence URL must start with https:// and contain no spaces";
+      else if (urlTooLong || textTooLong) reason = "Evidence is too long (URL max 500 characters, text max 4000 characters)";
       else if (now > Number(c.deadline || 0)) reason = "Delivery deadline has passed";
       else if (!hasEvidence) reason = "Enter an https:// URL or evidence text first";
     } else if (fn === "appeal") {
       if (urlInvalid) reason = "Evidence URL must start with https:// and contain no spaces";
+      else if (urlTooLong || textTooLong) reason = "Evidence is too long (URL max 500 characters, text max 4000 characters)";
       else if (c.appeal_used) reason = "Appeal already used";
       else if (now > Number(c.appeal_deadline || 0)) reason = "Appeal window has closed";
       else if (!grounds) reason = "Enter appeal grounds first";
@@ -255,8 +282,7 @@ function renderPrecedents(list) {
       <div class="case-id">CASE #${p.case_id}</div>
       <h3 class="case-title">${esc(p.title)}</h3>
       <p class="verdict ${vclass(p.final_verdict)}">${esc(p.final_verdict)} · SCORE ${p.score} · WEIGHT ${esc(p.precedent_weight)}</p>
-      <p class="case-meta prec-rubric">${esc(p.rubric)}</p>
-      <details class="reasons"><summary>Reasons (${(p.reasons||[]).length})</summary><ul class="case-meta">${(p.reasons||[]).slice(0,5).map(r=>`<li>${esc(r)}</li>`).join("")}</ul></details>
+      <details class="reasons prec-details"><summary>Rubric and reasons (${(p.reasons||[]).length})</summary><p class="case-meta prec-rubric">${esc(p.rubric)}</p><ul class="case-meta">${(p.reasons||[]).slice(0,5).map(r=>`<li>${esc(r)}</li>`).join("")}</ul></details>
       <p class="case-foot">${esc(p.precedent_note||"")}</p>
     </article>`).join("")
     : '<div class="empty">No precedents match.</div>';
