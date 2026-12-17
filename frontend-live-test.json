@@ -1,17 +1,17 @@
 {
   "note": "Real frontend/index.html script run in jsdom against a THROWAWAY studionet deployment (flagship contract untouched) with a mock injected EIP-1193 provider (ephemeral test key, retained in-process to cancel the case). Proves connect/chain-switch/fee-estimate/sign/receipt/refresh. Does NOT prove MetaMask UI itself.",
   "flagship_contract_address": "0x2b1112934CBac63A0Dd4242F88242E9568BaCC92",
-  "throwaway_contract_address": "0x664Fa2a1339f01b37daF51E79D69b5ae86867AC1",
-  "throwaway_deploy_tx": "0xe6f396284e73cd4ccfaf3ccd7853e4c24f0a421bc002d8551fa3a469efe019f6",
-  "wallet": "0x860001e129664517d03d702bAD2AbEA0A371E5D6",
-  "cancel_tx": "0x833666115caff78c8d0ba77e33371179a4d5b4954d5580a78c862d3c35d34264",
-  "create_case_tx": "0x5b8ac5a98efa34fb37b1df6fda3627921b29c8fad054c07ab1709feaaa81f270",
-  "toast": "create_case accepted. Tx 0x5b8ac5a98efa34fb37b1df6fda3627921b29c8fad054c07ab1709feaaa81f270",
+  "throwaway_contract_address": "0x938A4BDA224276CAe4eb36482214a25dcbc876ab",
+  "throwaway_deploy_tx": "0xdab2e20392f42e3e6b2d915dcf20539e2ae3475a0e0cb3c05860a76f9bf50075",
+  "wallet": "0x750dE564B8d88244ad61481bE4D295BaEc6f1f80",
+  "cancel_tx": "0xc861a224548ee4ed5bef899b116836347ae77564ffad23dc7ecb2ed02758bfef",
+  "create_case_tx": "0x5d5f70c5dba7f04ca8d232c5411c214d64a9f03e820c2edde65771336118ea99",
+  "toast": "create_case accepted. Tx 0x5d5f70c5dba7f04ca8d232c5411c214d64a9f03e820c2edde65771336118ea99×",
   "provider_methods": [
     "eth_requestAccounts",
     "wallet_switchEthereumChain",
     "eth_sendTransaction"
   ],
-  "live_status": "Live studionet reads OK. Wallet only needed to sign writes.",
-  "at": "2026-12-15T17:15:16.335Z"
+  "live_status": "Live studionet reads OK",
+  "at": "2026-12-17T14:57:04.971Z"
 }
