@@ -23,5 +23,6 @@ assert.ok(!css.includes("prec-rubric"), "precedent rubric is never line-clamped"
 assert.ok(js.includes("hideToast") && js.includes("toast-close"), "toast has dismiss and auto-hide");
 assert.ok(js.includes("formFail") && html.includes('id="nc-error"'), "create-case form reports inline errors");
 assert.ok(html.includes('href="./styles.css"') && html.includes('src="./app.js"'), "assets are self-hosted");
+assert.ok(js.includes("out.focus({preventScroll:true})") && html.includes('id="rep-out" class="rep-out" tabindex="-1"'), "party lookup hands focus to reputation output");
 assert.ok(!/Number\(BigInt\(wei/.test(src), "GEN formatting is exact BigInt, not float");
 console.log("frontend static tests passed");

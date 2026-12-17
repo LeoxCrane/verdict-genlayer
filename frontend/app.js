@@ -178,12 +178,14 @@ async function showCase(id) {
     <p class="boundary">Every button signs a real studionet transaction with your connected wallet; the contract enforces who may call what. Wrong-party calls revert on-chain.</p>
   </div>`;
   bindClose();
-  dlg.querySelectorAll("[data-rep]").forEach(b => b.onclick = () => {
+  dlg.querySelectorAll("[data-rep]").forEach(b => b.onclick = async () => {
     const addr = b.dataset.rep;
     closeDetail();
     $("rep-addr").value = addr;
-    lookupRep();
+    await lookupRep();
     $("reputation").scrollIntoView({behavior:"smooth"});
+    const out = $("rep-out");
+    out.focus({preventScroll:true});
   });
   applyActionGating(c);
   ["act-url","act-text","act-grounds"].forEach(id => { const el = $(id); if (el) el.oninput = () => applyActionGating(currentCase); });

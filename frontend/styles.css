@@ -183,7 +183,6 @@ label input,label textarea,label select{margin-top:5px;font-weight:400}
 .reporter h2{color:#141a17}
 .reporter .section-note{color:#4d5a52}
 .reporter input{background:#f8f4ea;border-color:#cfc4b0;color:#1a211d}
-.reporter input::placeholder{color:#6f7c73}
 .reporter input:focus{background:#fffdf7;border-color:#9d8b62}
 .reporter .btn-ghost{border-color:#bfb39c;color:#1a211d}
 .reporter .btn-ghost:hover{background:rgba(0,0,0,.04);border-color:#8d7b55}
@@ -203,7 +202,9 @@ label input,label textarea,label select{margin-top:5px;font-weight:400}
 .reporter .card-grid{align-items:start}
 .reporter input::placeholder{color:#5e6b62}
 .prec-snippet{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:8px}
-.addr-link{background:transparent;border:0;border-bottom:1px dashed #3a5646;color:var(--gold-soft);font-family:var(--mono);font-size:12.5px;padding:0;cursor:pointer;overflow-wrap:anywhere;text-align:left}
+.reporter .prec-card:has(details[open]) .prec-snippet{display:none}
+#rep-out:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:8px}
+.addr-link{display:inline-block;background:transparent;border:0;border-bottom:1px dashed #3a5646;color:var(--gold-soft);font-family:var(--mono);font-size:12.5px;padding:10px 2px;min-height:44px;line-height:1.5;cursor:pointer;overflow-wrap:anywhere;text-align:left;vertical-align:middle}
 .addr-link:hover{color:var(--mint);border-bottom-color:var(--mint)}
 details.reasons{margin:10px 0 0;color:#c9d6ce;font-size:13px}
 details.reasons summary{cursor:pointer;color:var(--gold-soft);font-size:12px;font-weight:600;letter-spacing:.02em}
