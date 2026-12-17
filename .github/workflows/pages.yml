@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
@@ -25,5 +26,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: frontend
+      - name: Wait for artifact metadata
+        run: sleep 5
       - id: deployment
         uses: actions/deploy-pages@v4
