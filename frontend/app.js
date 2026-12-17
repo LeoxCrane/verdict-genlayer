@@ -23,7 +23,9 @@ let caseOffset = 0, precOffset = 0, allCases = [], currentCaseId = null, current
 let lastPrecQuery = "";
 
 function toast(msg, bad=false) {
-  $("toast").innerHTML = `<div class="toast-box${bad ? " bad" : ""}">${esc(msg)}</div>`;
+  const t = $("toast");
+  t.innerHTML = `<div class="toast-box${bad ? " bad" : ""}">${esc(msg)}</div>`;
+  if (t.showPopover) { if (t.matches(":popover-open")) t.hidePopover(); t.showPopover(); }
 }
 function setMore(btn, hasMore) {
   if (!btn) return;
@@ -81,19 +83,20 @@ function renderCases() {
     const v = c.final_verdict || c.verdict;
     const closed = ["FINAL","CANCELLED","TIMED_OUT"].includes(c.status);
     return `
-    <article class="case-card clickable ${stripClass(v)}${currentCaseId===c.id?" selected":""}" data-case="${c.id}" tabindex="0" role="button" aria-labelledby="case-title-${c.id}" aria-expanded="${currentCaseId===c.id}">
-      <div class="case-top">
-        <div><div class="case-id">CASE #${c.id}</div><h3 class="case-title" id="case-title-${c.id}">${esc(c.title)}</h3></div>
-        <span class="pill">${esc(c.status)}</span>
-      </div>
-      ${v ? `<p class="verdict ${vclass(v)}">${esc(v)}${c.score != null ? " · SCORE " + c.score : ""}</p>` : ""}
-      <p class="case-meta">${gen(c.amount_wei)} GEN escrow<br>client <code>${esc(c.client.slice(0,10))}...</code> · freelancer <code>${esc(c.freelancer.slice(0,10))}...</code></p>
-      <p class="case-foot">${closed ? "Read the full record, rubric and citations." : "Open for rubric, evidence, reasons, citations and actions."}</p>
+    <article class="case-card clickable ${stripClass(v)}${currentCaseId===c.id?" selected":""}">
+      <a class="case-open" href="#case-${c.id}" data-case="${c.id}" aria-expanded="${currentCaseId===c.id}">
+        <div class="case-top">
+          <div><div class="case-id">CASE #${c.id}</div><h3 class="case-title" id="case-title-${c.id}">${esc(c.title)}</h3></div>
+          <span class="pill">${esc(c.status)}</span>
+        </div>
+        ${v ? `<p class="verdict ${vclass(v)}">${esc(v)}${c.score != null ? " · SCORE " + c.score : ""}</p>` : ""}
+        <p class="case-meta">${gen(c.amount_wei)} GEN escrow<br>client <code>${esc(c.client.slice(0,10))}...</code> · freelancer <code>${esc(c.freelancer.slice(0,10))}...</code></p>
+        <p class="case-foot">${closed ? "Read the full record, rubric and citations." : "Open for rubric, evidence, reasons, citations and actions."}</p>
+      </a>
     </article>`;
   }).join("") : '<div class="empty">No cases match that filter.</div>';
   document.querySelectorAll("[data-case]").forEach(el => {
-    el.onclick = () => showCase(Number(el.dataset.case));
-    el.onkeydown = (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); showCase(Number(el.dataset.case)); } };
+    el.onclick = (ev) => { ev.preventDefault(); showCase(Number(el.dataset.case)); };
   });
 }
 async function showCase(id) {
@@ -123,7 +126,7 @@ async function showCase(id) {
   dlg.innerHTML = `<div class="detail-panel">
     <div class="case-top">
       <div><div class="case-id">CASE #${c.id}</div><h3 id="detail-title">${esc(c.title)}</h3></div>
-      <div style="display:flex;gap:8px;align-items:center"><span class="pill">${esc(c.status)}</span><button class="detail-close" data-close-detail aria-label="Close case detail">Close</button></div>
+      <div class="detail-head-actions"><span class="pill">${esc(c.status)}</span><button class="detail-close" data-close-detail aria-label="Close case detail">Close</button></div>
     </div>
     <p class="verdict ${vclass(v)}">${esc(v||"")}${c.score != null ? " · SCORE " + c.score : ""}</p>
     <div class="detail-grid">
@@ -211,7 +214,8 @@ function applyActionGating(c) {
   const url = ($("act-url")?.value || "").trim();
   const text = ($("act-text")?.value || "").trim();
   const grounds = ($("act-grounds")?.value || "").trim();
-  const hasEvidence = text.length > 0 || url.startsWith("https://");
+  const urlInvalid = url.length > 0 && !/^https:\/\/\S+$/.test(url);
+  const hasEvidence = !urlInvalid && (text.length > 0 || url.length > 0);
   const bothConsented = !!(c.settle_consent_client && c.settle_consent_freelancer);
   const escapeAt = Number(c.hard_deadline || 0) + Number(c.appeal_window_seconds || 0);
   document.querySelectorAll("[data-act]").forEach(b => {
@@ -220,10 +224,12 @@ function applyActionGating(c) {
     if (!allowed.includes(fn)) reason = "Not available in status " + c.status;
     else if (role[fn] && me && me !== role[fn]) reason = "Connected wallet is not the required party for this action";
     else if (fn === "submit_evidence") {
-      if (now > Number(c.deadline || 0)) reason = "Delivery deadline has passed";
+      if (urlInvalid) reason = "Evidence URL must start with https:// and contain no spaces";
+      else if (now > Number(c.deadline || 0)) reason = "Delivery deadline has passed";
       else if (!hasEvidence) reason = "Enter an https:// URL or evidence text first";
     } else if (fn === "appeal") {
-      if (c.appeal_used) reason = "Appeal already used";
+      if (urlInvalid) reason = "Evidence URL must start with https:// and contain no spaces";
+      else if (c.appeal_used) reason = "Appeal already used";
       else if (now > Number(c.appeal_deadline || 0)) reason = "Appeal window has closed";
       else if (!grounds) reason = "Enter appeal grounds first";
       else if (!hasEvidence) reason = "Enter new evidence (https:// URL or text) first";
@@ -343,9 +349,9 @@ async function lookupRep() {
     const r = await read("get_reputation", [addr]);
     const row = (label, rawKey, wKey) => `<tr><td>${label}</td><td>${esc(r[rawKey] ?? 0)}</td><td>${esc(((r[wKey] ?? 0) / 1000).toFixed(3))}</td></tr>`;
     $("rep-out").innerHTML = `<p class="rep-addr"><code>${esc(r.address || addr)}</code></p>
-      <table class="rep-table"><thead><tr><th>Outcome</th><th>Count</th><th>Weighted</th></tr></thead>
+      <table class="rep-table"><thead><tr><th scope="col">Outcome</th><th scope="col">Count</th><th scope="col">Weighted</th></tr></thead>
       <tbody>${row("Accepted","accepted","weighted_accepted_milli")}${row("Rejected","rejected","weighted_rejected_milli")}${row("Paid out","paid_out","weighted_paid_out_milli")}${row("Refunded","refunded","weighted_refunded_milli")}${row("Cancelled","cancelled","weighted_cancelled_milli")}${row("Timed out","timed_out","weighted_timed_out_milli")}</tbody></table>
-      <p class="hint">Raw counts only include cases whose discounted reputation weight is at least 0.2 (roughly 0.1 GEN for a first-time pair; repeat pairs need more). Weighted values are reputation x 1000-scaled units, discounted for cheap cases and repeat counterparty pairs.</p>`;
+      <p class="hint">Raw counts only include cases whose discounted reputation weight is at least 0.2 (roughly 0.1 GEN for a first-time pair; repeat pairs need more). Weighted values are the discounted reputation score for each outcome (cheap cases and repeat counterparty pairs weigh less).</p>`;
   } catch (e) {
     $("rep-out").innerHTML = `<p class="mut">Lookup failed: ${esc(e.message || e)}</p>`;
   }
@@ -353,13 +359,22 @@ async function lookupRep() {
 $("rep-go").onclick = lookupRep;
 $("rep-addr").onkeydown = (ev) => { if (ev.key === "Enter") lookupRep(); };
 $("nc-create").onclick = async () => {
+  const freelancer = $("nc-freelancer").value.trim();
+  const title = $("nc-title").value.trim();
+  const rubric = $("nc-rubric").value.trim();
+  const appeal = Number($("nc-appeal").value);
+  const delivery = Number($("nc-delivery").value);
   const rawAmt = $("nc-amount").value.trim();
+  if (!/^0x[0-9a-fA-F]{40}$/.test(freelancer) || /^0x0{40}$/i.test(freelancer)) return toast("Enter a valid non-zero freelancer address (0x + 40 hex characters).", true);
+  if (title.length < 3 || title.length > 120) return toast("Title must be 3 to 120 characters.", true);
+  if (rubric.length < 40 || rubric.length > 4000) return toast("Rubric must be 40 to 4000 characters; write checkable acceptance criteria.", true);
+  if (!Number.isInteger(appeal) || appeal < 3600 || appeal > 604800) return toast("Appeal window must be between 3600 and 604800 seconds (1 hour to 7 days).", true);
+  if (!Number.isInteger(delivery) || delivery < 3600 || delivery > 2592000) return toast("Delivery window must be between 3600 and 2592000 seconds (1 hour to 30 days).", true);
   if (!/^\d+(\.\d{1,18})?$/.test(rawAmt)) return toast("Escrow amount must be a positive decimal with at most 18 decimal places.", true);
   const [w, f = ""] = rawAmt.split(".");
   const amount = BigInt(w) * 10n**18n + BigInt((f + "0".repeat(18)).slice(0, 18));
   if (amount < 10n**16n) return toast("Escrow must be at least 0.01 GEN.", true);
-  await write("create_case", [$("nc-freelancer").value.trim(), $("nc-title").value.trim(),
-    $("nc-rubric").value.trim(), Number($("nc-appeal").value), Number($("nc-delivery").value)], amount);
+  await write("create_case", [freelancer, title, rubric, appeal, delivery], amount);
 };
 if (window.ethereum?.on) {
   window.ethereum.on("accountsChanged", (a) => { walletAddress = a[0] || null; writeClient = null;
