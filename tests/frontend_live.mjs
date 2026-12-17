@@ -43,7 +43,7 @@ const ethereum = {
   request: async ({ method, params = [] }) => {
     calls.push(method);
     if (method === "eth_requestAccounts" || method === "eth_accounts") return [acct.address];
-    if (method === "eth_chainId") return "0xf21f";
+    if (method === "eth_chainId") return "0xf22f";
     if (method === "wallet_switchEthereumChain" || method === "wallet_addEthereumChain") return null;
     if (method === "personal_sign") return acct.signMessage({ message: { raw: params[0] } });
     if (method === "eth_signTypedData_v4") return acct.signTypedData(JSON.parse(params[1]));
@@ -62,18 +62,19 @@ const ethereum = {
 };
 
 const html = readFileSync("frontend/index.html", "utf8");
+const appJs = readFileSync("frontend/app.js", "utf8");
 const dom = new JSDOM(html, { url: "http://localhost/", runScripts: "outside-only" });
 globalThis.window = dom.window;
 globalThis.document = dom.window.document;
 dom.window.ethereum = ethereum;
 globalThis.ethereum = ethereum;
 
-let script = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
+let script = appJs;
 script = script
   .replace(deployment.contract_address, throwaway)
-  .replaceAll("https://esm.sh/genlayer-js@2.2.1/chains", "genlayer-js/chains")
-  .replaceAll("https://esm.sh/genlayer-js@2.2.1/types", "genlayer-js/types")
-  .replaceAll("https://esm.sh/genlayer-js@2.2.1", "genlayer-js");
+  .replaceAll("./vendor/chains.mjs", "genlayer-js/chains")
+  .replaceAll("./vendor/types.mjs", "genlayer-js/types")
+  .replaceAll("./vendor/genlayer-js.mjs", "genlayer-js");
 writeFileSync("./tests/.frontend-under-test.mjs", script);
 await import("./.frontend-under-test.mjs");
 

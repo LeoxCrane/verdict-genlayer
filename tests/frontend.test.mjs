@@ -1,15 +1,22 @@
-// Static frontend regression tests (no browser in CI): pin the exact
-// bugs round-5 review found so they cannot silently return.
+// Static frontend regression tests (no browser in CI): pin reviewed bugs.
 import assert from "node:assert";
 import { readFileSync } from "node:fs";
 const html = readFileSync(new URL("../frontend/index.html", import.meta.url), "utf8");
-assert.ok(!html.includes("?contract=") && !html.includes("URLSearchParams"), "no contract override");
-const precMore = html.slice(html.indexOf('$("prec-more")'));
+const js = readFileSync(new URL("../frontend/app.js", import.meta.url), "utf8");
+const src = html + "\n" + js;
+assert.ok(!src.includes("?contract=") && !src.includes("URLSearchParams"), "no contract override");
+assert.ok(!src.includes("esm.sh"), "genlayer-js is self-hosted, not loaded from a third-party CDN");
+assert.ok(html.includes('http-equiv="Content-Security-Policy"'), "page ships a CSP");
+const chain = js.match(/chainIdHex:\s*"0x([0-9a-fA-F]+)"/);
+assert.ok(chain && parseInt(chain[1], 16) === 61999, "studionet chain ID is 61999 (0xf22f)");
+const precMore = js.slice(js.indexOf('$("prec-more")'));
 assert.ok(precMore.indexOf("get_precedents_page") < precMore.indexOf("precOffset +="),
   "prec-more fetches at current offset before advancing (no skipped page)");
-assert.ok(html.includes('button[data-pending]'), "write() restores only buttons it disabled");
-assert.ok(html.includes("role = { accept_case"), "buttons are role-aware");
-assert.ok(html.includes("consent_settle"), "mutual-consent settle exposed");
-assert.ok(html.includes("accountsChanged") && html.includes("chainChanged"), "wallet change handling");
-assert.ok(!/Number\(BigInt\(wei/.test(html), "GEN formatting is exact BigInt, not float");
+assert.ok(src.includes('button[data-pending]'), "write() restores only buttons it disabled");
+assert.ok(js.includes("role = { accept_case"), "buttons are role-aware");
+assert.ok(js.includes("applyActionGating"), "action gating is shared across connect/account changes");
+assert.ok(js.includes("consent_settle"), "mutual-consent settle exposed");
+assert.ok(js.includes("accountsChanged") && js.includes("chainChanged"), "wallet change handling");
+assert.ok(src.includes("c.score != null"), "score 0 is rendered, not hidden as falsy");
+assert.ok(!/Number\(BigInt\(wei/.test(src), "GEN formatting is exact BigInt, not float");
 console.log("frontend static tests passed");
