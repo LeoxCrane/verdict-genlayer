@@ -153,8 +153,8 @@ async function showCase(id) {
         <h4>Escrow</h4>
         <p>${gen(c.amount_wei)} GEN · precedent weight ${esc(c.precedent_weight ?? "-")} · eligible ${esc(c.precedent_eligible ?? "-")}</p>
         <h4>Parties</h4>
-        <p><b>Client</b><br><code>${esc(c.client)}</code></p>
-        <p><b>Freelancer</b><br><code>${esc(c.freelancer)}</code></p>
+        <p><b>Client</b><br><button type="button" class="addr-link" data-rep="${esc(c.client)}">${esc(c.client)}</button></p>
+        <p><b>Freelancer</b><br><button type="button" class="addr-link" data-rep="${esc(c.freelancer)}">${esc(c.freelancer)}</button></p>
         <h4>Deadlines</h4>
         <p>Delivery: ${esc(fmtTime(c.deadline))}<br>Appeal: ${c.appeal_deadline ? esc(fmtTime(c.appeal_deadline)) : "-"}<br>Appeal used: ${esc(c.appeal_used)}${c.settle_consent_client || c.settle_consent_freelancer ? `<br>Early-settle consent: client ${esc(!!c.settle_consent_client)}, freelancer ${esc(!!c.settle_consent_freelancer)}` : ""}</p>
       </div>
@@ -178,6 +178,13 @@ async function showCase(id) {
     <p class="boundary">Every button signs a real studionet transaction with your connected wallet; the contract enforces who may call what. Wrong-party calls revert on-chain.</p>
   </div>`;
   bindClose();
+  dlg.querySelectorAll("[data-rep]").forEach(b => b.onclick = () => {
+    const addr = b.dataset.rep;
+    closeDetail();
+    $("rep-addr").value = addr;
+    lookupRep();
+    $("reputation").scrollIntoView({behavior:"smooth"});
+  });
   applyActionGating(c);
   ["act-url","act-text","act-grounds"].forEach(id => { const el = $(id); if (el) el.oninput = () => applyActionGating(currentCase); });
   document.querySelectorAll("[data-act]").forEach(b => b.onclick = async () => {
@@ -283,6 +290,7 @@ function renderPrecedents(list) {
       <div class="case-id">CASE #${p.case_id}</div>
       <h3 class="case-title">${esc(p.title)}</h3>
       <p class="verdict ${vclass(p.final_verdict)}">${esc(p.final_verdict)} · SCORE ${p.score} · WEIGHT ${esc(p.precedent_weight)}</p>
+      <p class="case-meta prec-snippet">${esc(p.precedent_note||"")}</p>
       <details class="reasons"><summary>Rubric, reasons and note (${(p.reasons||[]).length})</summary><p class="case-meta prec-rubric">${esc(p.rubric)}</p><ul class="case-meta">${(p.reasons||[]).slice(0,5).map(r=>`<li>${esc(r)}</li>`).join("")}</ul><p class="case-foot">${esc(p.precedent_note||"")}</p></details>
     </article>`).join("")
     : '<div class="empty">No precedents match.</div>';
@@ -384,9 +392,10 @@ async function lookupRep() {
 }
 $("rep-go").onclick = lookupRep;
 $("rep-addr").onkeydown = (ev) => { if (ev.key === "Enter") lookupRep(); };
+$("rep-sample").onclick = () => { $("rep-addr").value = "0x58bb69E44da42e668D8888fD5bA3b83d32fC02e3"; lookupRep(); };
 function formFail(id, msg) {
   const el = $(id);
-  if (el) { el.setAttribute("aria-invalid", "true"); el.focus(); }
+  if (el) { el.setAttribute("aria-invalid", "true"); el.setAttribute("aria-describedby", "nc-error"); el.focus(); }
   const err = $("nc-error");
   err.textContent = msg; err.hidden = false;
   toast(msg, true);
