@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verdict — the dispute court for AI-agent commerce</title>
+<style>
+:root{--bg:#0b0f14;--card:#121a23;--line:#22303f;--txt:#e8f0f7;--mut:#93a7ba;--acc:#5ee0a0;--warn:#ffcf6b;--bad:#ff8a8a}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,sans-serif;background:var(--bg);color:var(--txt)}
+.wrap{max-width:1080px;margin:auto;padding:28px 18px 60px}
+h1{font-size:clamp(32px,6vw,54px);line-height:1.05;margin:8px 0}h2{margin-top:38px}h3{margin:6px 0}
+.sub{color:var(--mut);font-size:18px;max-width:780px}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--acc);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:12px 0}
+.card b{color:var(--acc)}code{color:var(--warn);word-break:break-all}a{color:var(--acc)}
+button{background:var(--acc);border:0;border-radius:10px;padding:9px 15px;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}
+button.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
+button:disabled{opacity:.45;cursor:wait}
+textarea,input,select{width:100%;background:#0d141c;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0 12px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;font-size:14px;vertical-align:top}
+.verdict{font-weight:800}.ok{color:var(--acc)}.rev{color:var(--warn)}.rej{color:var(--bad)}
+small,.mut{color:var(--mut)}pre{white-space:pre-wrap;background:#0d141c;border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto}
+.clickable{cursor:pointer}.clickable:hover{border-color:var(--acc)}
+#toast{position:sticky;top:10px;z-index:5}
+</style></head><body><div class="wrap">
+<span class="badge">GenLayer Intelligent Contract · studionet (chain 61999) · live court</span>
+<h1>Verdict ⚖️<br>The dispute court for AI-agent commerce.</h1>
+<p class="sub">Agents can hire agents. But who decides whether the work was actually done?
+Verdict escrows GEN against a natural-language rubric, lets AI validators fetch and judge
+the evidence, allows one appeal, and turns every eligible final ruling (≥0.1 GEN, positive discounted weight) into
+weighted on-chain precedent. This page reads the live contract and, with your wallet,
+signs real studionet transactions. No real funds; test GEN only.</p>
+
+<div id="toast"></div>
+
+<div class="card">
+<p>Contract: <code id="contract-addr"></code><br>
+Deploy tx: <code id="deploy-tx"></code> ·
+<a id="explorer-link" target="_blank" rel="noopener">Studio explorer</a></p>
+<p id="live-status" class="mut">Connecting to studionet…</p>
+<div class="row">
+<div><b id="stat-cases">–</b><br><small>cases</small></div>
+<div><b id="stat-prec">–</b><br><small>precedents</small></div>
+<div><b id="stat-locked">–</b><br><small>GEN locked</small></div>
+<div><b id="stat-paid">–</b><br><small>GEN paid out / refunded</small></div>
+</div>
+<p><button id="connect">Connect wallet (signing)</button>
+<span id="wallet" class="mut">Reads need no wallet. Writes ask your wallet to sign on studionet — check the chain and value before approving. This page never asks for keys or seed phrases.</span></p>
+</div>
+
+<h2>Cases (live)</h2>
+<div class="row">
+<input id="case-filter" placeholder="Filter by title / status / verdict…">
+<select id="case-status"><option value="">All statuses</option></select>
+</div>
+<div id="cases" class="grid"><p class="mut">Loading cases from chain…</p></div>
+<button class="ghost" id="cases-more">Load older cases</button>
+<div id="case-detail"></div>
+
+<h2>Precedent library (live)</h2>
+<div class="row">
+<input id="prec-q" placeholder="Search precedent, e.g. landing responsive">
+<button id="prec-search">Search precedent</button>
+</div>
+<div id="precedents" class="grid"><p class="mut">Loading precedents…</p></div>
+<button class="ghost" id="prec-more">More precedents</button>
+
+<h2>Reputation lookup</h2>
+<div class="card">
+<input id="rep-addr" placeholder="0x… address">
+<button id="rep-go">Look up reputation</button>
+<pre id="rep-out">Accepted / rejected / paid-out / refunded / cancelled / timed-out counts, read from chain.</pre>
+</div>
+
+<h2>Open a case (escrow + rubric)</h2>
+<div class="card">
+<label>Freelancer / agent address<input id="nc-freelancer" placeholder="0x…"></label>
+<label>Title<input id="nc-title" maxlength="120" placeholder="Landing page with signup form"></label>
+<label>Rubric — checkable criteria, plain English<textarea id="nc-rubric" rows="4" placeholder="Deliver a page that: (1) shows headline 'Verdict', (2) has a working email signup form, (3) is mobile responsive. All three must be visible in the evidence."></textarea></label>
+<div class="row">
+<label>Escrow (test GEN, min 0.01; ≥0.1 + positive discounted weight to become precedent)<input id="nc-amount" type="number" step="0.01" min="0.01" value="0.5"></label>
+<label>Appeal window (seconds, 3600–604800)<input id="nc-appeal" type="number" value="86400"></label>
+<label>Delivery window (seconds, 3600–2592000)<input id="nc-delivery" type="number" value="86400"></label>
+</div>
+<button id="nc-create">Create case &amp; lock escrow</button>
+<small>Signing boundary: your wallet signs <code>create_case</code> with the escrow value above on studionet. The freelancer must then accept the terms before submitting evidence.</small>
+</div>
+
+<h2>How judging works</h2>
+<div class="grid">
+<div class="card"><b>1 · Escrow</b><p>Client locks GEN with a written rubric. Freelancer explicitly accepts the terms.</p></div>
+<div class="card"><b>2 · Evidence</b><p>Freelancer submits URL/text. Validators fetch the page themselves; page text is delimiter-cleaned and treated as untrusted data, never instructions.</p></div>
+<div class="card"><b>3 · Judgment</b><p>Leader proposes ACCEPTED / REJECTED / NEEDS_REVISION with cited reasons; validators independently re-judge and must agree on label (scores within 20).</p></div>
+<div class="card"><b>4 · Appeal + precedent</b><p>Loser appeals once; a failed appeal never overwrites the original evidence or ruling. Eligible final verdicts (≥0.1 GEN, positive discounted weight) become weighted precedent future judges follow or distinguish.</p></div>
+</div>
+<p class="mut">Developers/agents: use the SDK in <code>sdk/verdict.mjs</code> (<code>hire / deliver / judge / appeal / settle</code>) — see <code>examples/agent.mjs</code> and the README. Studionet state can reset; not audited; do not escrow real value.</p>
+</div>
+
+<script type="module">
+const CONFIG = {
+  contract: "0x2b1112934CBac63A0Dd4242F88242E9568BaCC92",
+  deployTx: "0xd94e156e9dbac41170cf9395939ce3613b4a1ebbacd000779bac8529074621ae",
+  chainIdHex: "0xf21f", // 61999
+  rpc: "https://studio.genlayer.com/api",
+};
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const gen = (wei) => { const w = BigInt(wei ?? 0); const whole = w / 10n**18n;
+  const frac = (w % 10n**18n).toString().padStart(18, "0").replace(/0+$/, "");
+  return frac ? whole + "." + frac : whole.toString(); };
+const vclass = (v) => v === "ACCEPTED" ? "ok" : v === "REJECTED" ? "rej" : "rev";
+$("contract-addr").textContent = CONFIG.contract;
+$("deploy-tx").textContent = CONFIG.deployTx;
+$("explorer-link").href = "https://explorer-studio.genlayer.com/tx/" + CONFIG.deployTx;
+
+let readClient, writeClient, walletAddress = null, GL = null;
+let caseOffset = 0, precOffset = 0, allCases = [], currentCaseId = null;
+
+function toast(msg, bad=false) {
+  $("toast").innerHTML = `<div class="card" style="border-color:${bad?"var(--bad)":"var(--acc)"}">${esc(msg)}</div>`;
+}
+async function init() {
+  try {
+    GL = { ...(await import("https://esm.sh/genlayer-js@2.2.1")) };
+    const { studionet } = await import("https://esm.sh/genlayer-js@2.2.1/chains");
+    GL.studionet = studionet;
+    readClient = GL.createClient({ chain: studionet, account: GL.createAccount() });
+    await refresh();
+    $("live-status").textContent = "Live studionet reads OK. Wallet only needed to sign writes.";
+  } catch (e) {
+    $("live-status").textContent = "Live read unavailable (" + e.message + "). Recorded evidence is in live-demo.json / deployment.json in the repo.";
+    $("cases").innerHTML = ""; $("precedents").innerHTML = "";
+  }
+}
+const read = (fn, args=[]) => readClient.readContract({ address: CONFIG.contract, functionName: fn, args });
+
+async function refresh() {
+  const s = await read("get_stats");
+  $("stat-cases").textContent = s.cases; $("stat-prec").textContent = s.precedents;
+  $("stat-locked").textContent = gen(s.total_locked_wei); $("stat-paid").textContent = gen(s.total_paid_out_wei);
+  const total = Number(s.cases);
+  caseOffset = Math.max(0, total - 20);
+  allCases = (await read("get_cases_page", [caseOffset, 20])).slice().reverse();
+  renderCases();
+  precOffset = 0; renderPrecedents(await read("get_precedents_page", [0, 20])); precOffset = 20;
+}
+function renderCases() {
+  const q = $("case-filter").value.toLowerCase(), st = $("case-status").value;
+  const statuses = [...new Set(allCases.map(c => c.status))];
+  const sel = $("case-status"); const cur = sel.value;
+  sel.innerHTML = '<option value="">All statuses</option>' + statuses.map(s=>`<option ${s===cur?"selected":""}>${esc(s)}</option>`).join("");
+  const rows = allCases.filter(c => (!st || c.status===st) &&
+    (!q || (c.title+" "+c.status+" "+(c.final_verdict||c.verdict)).toLowerCase().includes(q)));
+  $("cases").innerHTML = rows.length ? rows.map(c => `
+    <div class="card clickable" data-case="${c.id}">
+      <b>#${c.id} ${esc(c.title)}</b>
+      <p class="verdict ${vclass(c.final_verdict||c.verdict)}">${esc(c.status)}${c.final_verdict||c.verdict ? " · "+esc(c.final_verdict||c.verdict)+" · "+c.score : ""}</p>
+      <p class="mut">${gen(c.amount_wei)} GEN · client <code>${esc(c.client.slice(0,10))}…</code> · freelancer <code>${esc(c.freelancer.slice(0,10))}…</code></p>
+      <small>Click for rubric, evidence, reasons, precedent citations and actions.</small>
+    </div>`).join("") : '<p class="mut">No cases match.</p>';
+  document.querySelectorAll("[data-case]").forEach(el => el.onclick = () => showCase(Number(el.dataset.case)));
+}
+async function showCase(id) {
+  currentCaseId = id;
+  const c = await read("get_case", [id]);
+  const hist = (c.evidence_history||[]).map(h =>
+    `<li>${esc(h.kind)}: ${h.url?`<a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(h.url)}</a> `:""}${esc(h.text||"")} <small>sha256 ${esc((h.hash||"").slice(0,16))}…</small></li>`).join("");
+  $("case-detail").innerHTML = `<div class="card">
+    <h3>#${c.id} ${esc(c.title)}</h3>
+    <p class="verdict ${vclass(c.final_verdict||c.verdict)}">${esc(c.status)} ${esc(c.final_verdict||c.verdict||"")} ${c.score?("· score "+c.score):""}</p>
+    <p><b>Rubric:</b> ${esc(c.rubric)}</p>
+    <p><b>Escrow:</b> ${gen(c.amount_wei)} GEN · precedent weight ${esc(c.precedent_weight ?? "–")} · eligible ${esc(c.precedent_eligible ?? "–")}<br>
+    <b>Client:</b> <code>${esc(c.client)}</code><br><b>Freelancer:</b> <code>${esc(c.freelancer)}</code><br>
+    <b>Deadline:</b> ${new Date(c.deadline*1000).toLocaleString()} · <b>Appeal deadline:</b> ${c.appeal_deadline?new Date(c.appeal_deadline*1000).toLocaleString():"–"} · appeal used: ${esc(c.appeal_used)}</p>
+    <p><b>Reasons:</b></p><ul>${(c.reasons||[]).map(r=>`<li>${esc(r)}</li>`).join("")||"<li>—</li>"}</ul>
+    <p><b>Precedent:</b> cited [${esc((c.cited_precedent_ids||[]).join(", "))}] ${esc(c.precedent_note||"")}</p>
+    <p><b>Evidence history</b> (original preserved even if an appeal fails):</p><ul>${hist||"<li>none yet</li>"}</ul>
+    <div class="row">
+      <input id="act-url" placeholder="Evidence / appeal URL (https://…)">
+      <input id="act-text" placeholder="Evidence / appeal text">
+      <input id="act-grounds" placeholder="Appeal grounds">
+    </div>
+    <div>
+      <button data-act="accept_case">Accept terms (freelancer)</button>
+      <button data-act="submit_evidence">Submit evidence (freelancer)</button>
+      <button data-act="judge">Request judgment (either party)</button>
+      <button data-act="appeal">Appeal (loser, once)</button>
+      <button data-act="consent_settle" class="ghost">Consent to early settle (both parties)</button>
+      <button data-act="settle" class="ghost">Settle after appeal window / mutual consent</button>
+      <button data-act="cancel_case" class="ghost">Cancel (client, pre-acceptance)</button>
+      <button data-act="claim_timeout" class="ghost">Claim timeout</button>
+    </div>
+    <small>Every button signs a real studionet transaction with your connected wallet; the contract enforces who may call what. Wrong-party calls revert on-chain.</small>
+  </div>`;
+  $("case-detail").scrollIntoView({behavior:"smooth"});
+  const allowed = {
+    OPEN: ["accept_case","cancel_case","claim_timeout"],
+    ACCEPTED_TERMS: ["submit_evidence","claim_timeout"],
+    NEEDS_REVISION: ["submit_evidence","claim_timeout"],
+    EVIDENCE_SUBMITTED: ["judge","claim_timeout"],
+    JUDGED: ["appeal","settle","consent_settle"],
+  }[c.status] || [];
+  const me = (walletAddress || "").toLowerCase();
+  const loser = c.verdict === "REJECTED" ? c.freelancer : c.client;
+  const role = { accept_case: c.freelancer, submit_evidence: c.freelancer,
+    cancel_case: c.client, appeal: loser, consent_settle: null, judge: null,
+    settle: null, claim_timeout: null };
+  document.querySelectorAll("[data-act]").forEach(b => {
+    if (!allowed.includes(b.dataset.act)) { b.disabled = true; b.title = "Not available in status " + c.status; return; }
+    const need = role[b.dataset.act];
+    if (me && need && me !== need.toLowerCase()) {
+      b.disabled = true; b.title = "Connected wallet is not the required party for this action";
+    }
+    if (b.dataset.act === "claim_timeout" && Date.now() / 1000 <= c.deadline && c.status !== "EVIDENCE_SUBMITTED") {
+      b.disabled = true; b.title = "Delivery deadline has not passed yet";
+    }
+    if ((b.dataset.act === "consent_settle" || b.dataset.act === "judge") && me &&
+        me !== c.client.toLowerCase() && me !== c.freelancer.toLowerCase() &&
+        !(b.dataset.act === "judge" && Date.now() / 1000 > c.deadline)) {
+      b.disabled = true; b.title = "Only a party to this case";
+    }
+  });
+  document.querySelectorAll("[data-act]").forEach(b => b.onclick = async () => {
+    const fn = b.dataset.act;
+    const args = fn === "submit_evidence" ? [id, $("act-url").value.trim(), $("act-text").value.trim()]
+      : fn === "appeal" ? [id, $("act-url").value.trim(), $("act-text").value.trim(), $("act-grounds").value.trim()]
+      : [id];
+    await write(fn, args);
+  });
+}
+function renderPrecedents(list) {
+  $("precedents").innerHTML = list.length ? list.map(p => `
+    <div class="card"><b>Case #${p.case_id} ${esc(p.title)}</b>
+    <p class="verdict ${vclass(p.final_verdict)}">${esc(p.final_verdict)} · ${p.score} · weight ${esc(p.precedent_weight)}</p>
+    <p>${esc(p.rubric)}</p><ul>${(p.reasons||[]).slice(0,3).map(r=>`<li>${esc(r)}</li>`).join("")}</ul>
+    <small>${esc(p.precedent_note||"")}</small></div>`).join("")
+    : '<p class="mut">No precedents match.</p>';
+}
+async function connect() {
+  if (!window.ethereum) { toast("No injected wallet found. Install MetaMask (or similar), then connect. Reads above need no wallet.", true); return false; }
+  const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+  walletAddress = accounts[0];
+  try { await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CONFIG.chainIdHex }] }); }
+  catch (e) {
+    if (e.code === 4902) await window.ethereum.request({ method: "wallet_addEthereumChain", params: [{
+      chainId: CONFIG.chainIdHex, chainName: "GenLayer Studio", rpcUrls: [CONFIG.rpc],
+      nativeCurrency: { name: "GEN", symbol: "GEN", decimals: 18 } }] });
+    else throw e;
+  }
+  writeClient = GL.createClient({ chain: GL.studionet, account: walletAddress, provider: window.ethereum });
+  $("wallet").textContent = "Connected: " + walletAddress + " (studionet). Writes will ask this wallet to sign.";
+  return true;
+}
+let writePending = false;
+async function write(fn, args, value = 0n) {
+  if (writePending) return toast("A transaction is already pending.", true);
+  writePending = true;
+  document.querySelectorAll("button:not(:disabled)").forEach(b => { b.disabled = true; b.dataset.pending = "1"; });
+  try {
+    if (!writeClient && !(await connect())) return;
+    toast("Signing " + fn + " in your wallet…");
+    let fees;
+    try {
+      const r = await writeClient.estimateTransactionFeesForWrite({ address: CONFIG.contract, functionName: fn, args, value });
+      fees = { distribution: r.distribution, messageAllocations: r.messageAllocations, feeValue: r.feeValue };
+    } catch {
+      const r = await writeClient.estimateTransactionFees({ leaderTimeunitsAllocation: 200n, validatorTimeunitsAllocation: 400n });
+      fees = { distribution: r.distribution, feeValue: r.feeValue };
+    }
+    const hash = await writeClient.writeContract({ address: CONFIG.contract, functionName: fn, args, value, fees });
+    toast(fn + " submitted: " + hash + " — waiting for acceptance…");
+    const { TransactionStatus } = await import("https://esm.sh/genlayer-js@2.2.1/types");
+    const receipt = await writeClient.waitForTransactionReceipt({ hash, status: TransactionStatus.ACCEPTED, retries: 180, interval: 3000 });
+    if (receipt.status === 5) toast(fn + " accepted. Tx " + hash);
+    else toast(fn + " undecided (status " + receipt.status + ") — validators did not reach equivalence. Tx " + hash + ". For judge/appeal, simply retry.", true);
+    await refresh();
+    if (currentCaseId != null) await showCase(currentCaseId);  // no stale panel
+  } catch (e) { toast(fn + " failed: " + (e.message || e), true); }
+  finally { writePending = false;
+    document.querySelectorAll("button[data-pending]").forEach(b => { b.disabled = false; delete b.dataset.pending; }); }
+}
+$("connect").onclick = () => connect().catch(e => toast("Connect failed: " + e.message, true));
+$("case-filter").oninput = renderCases; $("case-status").onchange = renderCases;
+$("cases-more").onclick = async () => {
+  if (caseOffset <= 0) return toast("No older cases.");
+  const next = Math.max(0, caseOffset - 20);
+  const more = (await read("get_cases_page", [next, caseOffset - next])).slice().reverse();
+  allCases = allCases.concat(more); caseOffset = next; renderCases();
+};
+$("prec-search").onclick = async () => {
+  const list = await read("search_precedents_page", [$("prec-q").value.trim(), 0, 20]);
+  precOffset = list.length;
+  renderPrecedents(list);
+};
+$("prec-more").onclick = async () => {
+  const q = $("prec-q").value.trim();
+  const list = q ? await read("search_precedents_page", [q, precOffset, 20])
+                 : await read("get_precedents_page", [precOffset, 20]);
+  precOffset += list.length;
+  if (!list.length) return toast("No more precedents.");
+  const prev = $("precedents").innerHTML;
+  renderPrecedents(list);
+  $("precedents").innerHTML = prev + $("precedents").innerHTML;
+};
+$("rep-go").onclick = async () => {
+  try { $("rep-out").textContent = JSON.stringify(await read("get_reputation", [$("rep-addr").value.trim()]), null, 2); }
+  catch (e) { $("rep-out").textContent = "Lookup failed: " + e.message; }
+  $("rep-out").textContent += "\n\nRaw counts only include cases whose discounted reputation weight is >=0.2 (roughly >=0.1 GEN for a first-time pair; repeat pairs need more). weighted_*_milli = weighted reputation x1000, discounted for cheap cases and repeat counterparty pairs — trust the weighted fields.";
+};
+$("nc-create").onclick = async () => {
+  const rawAmt = $("nc-amount").value.trim();
+  if (!/^\d+(\.\d{1,18})?$/.test(rawAmt)) return toast("Escrow amount must be a positive decimal with at most 18 decimal places.", true);
+  const [w, f = ""] = rawAmt.split(".");
+  const amount = BigInt(w) * 10n**18n + BigInt((f + "0".repeat(18)).slice(0, 18));
+  if (amount < 10n**16n) return toast("Escrow must be at least 0.01 GEN.", true);
+  await write("create_case", [$("nc-freelancer").value.trim(), $("nc-title").value.trim(),
+    $("nc-rubric").value.trim(), Number($("nc-appeal").value), Number($("nc-delivery").value)], amount);
+};
+if (window.ethereum?.on) {
+  window.ethereum.on("accountsChanged", (a) => { walletAddress = a[0] || null; writeClient = null;
+    $("wallet").textContent = walletAddress ? "Account changed: " + walletAddress + " — reconnect to sign." : "Wallet disconnected."; });
+  window.ethereum.on("chainChanged", () => { writeClient = null; toast("Chain changed — reconnect to sign on studionet.", true); });
+}
+init();
+</script></body></html>

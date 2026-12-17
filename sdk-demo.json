@@ -1,0 +1,94 @@
+{
+  "network": "studionet",
+  "contract_address": "0x2b1112934CBac63A0Dd4242F88242E9568BaCC92",
+  "client_agent": "0x63c65890c919dA3cCa401B29BA873F5FB060f7b4",
+  "freelancer_agent": "0x433c212afBe71115F22D15c7953AD7856Eaf2a56",
+  "case_id": 6,
+  "txs": {
+    "create": "0x754e233aa03634d737c808abc398a9f316414f1871ac0f2750b67a78537757cc",
+    "accept": "0xd75abe45f7fc5c6a777681449b0caef1805f5abfc1fd1b10d0d907481ef5eb56",
+    "submit": "0xa23b3f53dd339b0087854ebe53e2d80675dc22c6a9aca1cfd65b7ab649b54410",
+    "judge": "0x5cb3b47c9a7611f6fc9f27c18da8995d86b191e634d30d90277a5d08de4d4f2b",
+    "consent_client": "0x05ad0dc8c1b7784e3855948a2fbd9ba42d0bfccaaecc309b045720a6699b9234",
+    "consent_freelancer": "0x43afa59b35f17398cb93bb90e4a74b9110ad6030fd7cd57f78a02129e3a85537",
+    "settle": "0x4c922ec854e2fbbd1736bae121e0d86e5dd05681f44ec64a6c45b00b8576fbf8"
+  },
+  "case": {
+    "amount_wei": "500000000000000000",
+    "appeal_deadline": 1797358441,
+    "appeal_evidence": {},
+    "appeal_fetch_failures": 0,
+    "appeal_used": false,
+    "appeal_window_seconds": 3600,
+    "cited_precedent_ids": [
+      5
+    ],
+    "client": "0x63c65890c919dA3cCa401B29BA873F5FB060f7b4",
+    "created_at": 1797354814,
+    "deadline": 1797441214,
+    "deadline_extensions": 0,
+    "delivery_window_seconds": 86400,
+    "evidence_hash": "b15a1c6a6ab4bc44c11489b4529250247d6916f7547e7954aeec42b8ed141c53",
+    "evidence_history": [
+      {
+        "at": 1797354825,
+        "hash": "b15a1c6a6ab4bc44c11489b4529250247d6916f7547e7954aeec42b8ed141c53",
+        "kind": "submission",
+        "n": 1,
+        "text": "Escrow holds the payment while AI validators judge the evidence and every ruling becomes precedent.",
+        "url": ""
+      }
+    ],
+    "evidence_text": "Escrow holds the payment while AI validators judge the evidence and every ruling becomes precedent.",
+    "evidence_url": "",
+    "fetch_failures": 0,
+    "fetched_page_hash": "",
+    "final_verdict": "ACCEPTED",
+    "finalized_at": 1797354874,
+    "freelancer": "0x433c212afBe71115F22D15c7953AD7856Eaf2a56",
+    "hard_deadline": 1797614014,
+    "id": 6,
+    "last_fetch_failure_at": 0,
+    "original_evidence": {},
+    "precedent_eligible": true,
+    "precedent_note": "Followed case 5, which accepted a materially equivalent single-sentence tagline mentioning escrow and precedent. The rubric requires the deliverable in the evidence text, so no URL or fetched page is necessary.",
+    "precedent_weight": 50,
+    "prompt_precedent_ids": [
+      1,
+      3,
+      2,
+      5,
+      4
+    ],
+    "reasons": [
+      "The evidence explicitly mentions escrow: 'Escrow holds the payment'.",
+      "The evidence explicitly mentions precedent: 'every ruling becomes precedent'.",
+      "The complete tagline is a single sentence: 'Escrow holds the payment while AI validators judge the evidence and every ruling becomes precedent.'"
+    ],
+    "rubric": "Write a one-sentence tagline for an AI dispute court. It must: (1) mention escrow, (2) mention precedent, (3) be a single sentence. All three must be visible in the evidence text.",
+    "score": 100,
+    "settle_consent_client": true,
+    "settle_consent_freelancer": true,
+    "settled": true,
+    "status": "FINAL",
+    "submissions": 1,
+    "title": "SDK agent hire: tagline",
+    "verdict": "ACCEPTED"
+  },
+  "precedents_found": 2,
+  "freelancer_reputation": {
+    "accepted": 1,
+    "address": "0x433c212afBe71115F22D15c7953AD7856Eaf2a56",
+    "cancelled": 0,
+    "paid_out": 0,
+    "refunded": 0,
+    "rejected": 0,
+    "timed_out": 0,
+    "weighted_accepted_milli": 1000,
+    "weighted_cancelled_milli": 0,
+    "weighted_paid_out_milli": 0,
+    "weighted_refunded_milli": 0,
+    "weighted_rejected_milli": 0,
+    "weighted_timed_out_milli": 0
+  }
+}

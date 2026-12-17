@@ -1,0 +1,9 @@
+.env
+keys/
+.venv/
+node_modules/
+__pycache__/
+artifacts/
+*.pyc
+*.bak-*.json
+tests/.frontend-under-test.mjs

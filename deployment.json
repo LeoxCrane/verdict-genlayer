@@ -1,0 +1,20 @@
+{
+  "network": "studionet",
+  "chain_id": 61999,
+  "rpc": "https://studio.genlayer.com/api",
+  "deployer": "0x58bb69E44da42e668D8888fD5bA3b83d32fC02e3",
+  "deploy_tx": "0xd94e156e9dbac41170cf9395939ce3613b4a1ebbacd000779bac8529074621ae",
+  "contract_address": "0x2b1112934CBac63A0Dd4242F88242E9568BaCC92",
+  "receipt_status": 5,
+  "receipt_status_name": "ACCEPTED",
+  "get_stats": {
+    "cases": 0,
+    "max_fetch_failures": 3,
+    "max_submissions": 3,
+    "min_escrow_wei": "10000000000000000",
+    "min_precedent_escrow_wei": "100000000000000000",
+    "precedents": 0,
+    "total_locked_wei": "0",
+    "total_paid_out_wei": "0"
+  }
+}

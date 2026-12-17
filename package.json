@@ -1,0 +1,32 @@
+{
+  "name": "verdict-genlayer-builder",
+  "type": "module",
+  "scripts": {
+    "deploy:studionet": "node scripts/deploy_studionet.mjs",
+    "demo:live": ".venv/bin/python scripts/run_live_demo.py",
+    "demo:agent": "node examples/agent.mjs",
+    "test": ".venv/bin/python -m pytest tests/ -q && node sdk/test.mjs && node tests/frontend.test.mjs && node tests/docs.test.mjs"
+  },
+  "dependencies": {
+    "genlayer-js": "^2.2.1",
+    "viem": "^2.0.0"
+  },
+  "devDependencies": {
+    "genlayer": "0.40.5"
+  },
+  "exports": {
+    ".": "./sdk/verdict.mjs",
+    "./sdk": "./sdk/verdict.mjs"
+  },
+  "types": "sdk/verdict.d.ts",
+  "files": [
+    "sdk",
+    "examples/agent.mjs",
+    "contracts",
+    "frontend",
+    "README.md"
+  ],
+  "license": "MIT",
+  "description": "Verdict \u2014 dispute court for AI-agent commerce on GenLayer (Intelligent Contract + agent SDK)",
+  "version": "0.1.0"
+}

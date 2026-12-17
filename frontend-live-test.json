@@ -1,0 +1,17 @@
+{
+  "note": "Real frontend/index.html script run in jsdom against a THROWAWAY studionet deployment (flagship contract untouched) with a mock injected EIP-1193 provider (ephemeral test key, retained in-process to cancel the case). Proves connect/chain-switch/fee-estimate/sign/receipt/refresh. Does NOT prove MetaMask UI itself.",
+  "flagship_contract_address": "0x2b1112934CBac63A0Dd4242F88242E9568BaCC92",
+  "throwaway_contract_address": "0x664Fa2a1339f01b37daF51E79D69b5ae86867AC1",
+  "throwaway_deploy_tx": "0xe6f396284e73cd4ccfaf3ccd7853e4c24f0a421bc002d8551fa3a469efe019f6",
+  "wallet": "0x860001e129664517d03d702bAD2AbEA0A371E5D6",
+  "cancel_tx": "0x833666115caff78c8d0ba77e33371179a4d5b4954d5580a78c862d3c35d34264",
+  "create_case_tx": "0x5b8ac5a98efa34fb37b1df6fda3627921b29c8fad054c07ab1709feaaa81f270",
+  "toast": "create_case accepted. Tx 0x5b8ac5a98efa34fb37b1df6fda3627921b29c8fad054c07ab1709feaaa81f270",
+  "provider_methods": [
+    "eth_requestAccounts",
+    "wallet_switchEthereumChain",
+    "eth_sendTransaction"
+  ],
+  "live_status": "Live studionet reads OK. Wallet only needed to sign writes.",
+  "at": "2026-12-15T17:15:16.335Z"
+}
